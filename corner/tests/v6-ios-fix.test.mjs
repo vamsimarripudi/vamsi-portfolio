@@ -20,7 +20,8 @@ test('iPhone refinements preserve comfort stylesheet position and assets',()=>{
   }
  }
  const styles=[...pages[0].matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(styles.at(-1),'/comfort.css');
+ assert.equal(styles.at(-1),'/corner-living-motion.css?v=qa1');
+ assert.equal(styles.at(-2),'/comfort.css','Shared typography loads before scoped motion styles');
 });
 test('icon-first Studio navigation remains 44px and restores selected tab without page jump',()=>{
  assert.match(css,/studio-nav-label/);

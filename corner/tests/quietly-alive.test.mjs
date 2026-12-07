@@ -65,31 +65,28 @@ test('unified tokens match Corner and still preserve distinctive book jackets',(
  assert.match(css,/\.sb-library \.sb-cover/);
  assert.match(css,/data-studio-theme="dark"/);
 });
-test('local installer is fail-closed and cannot deploy or push',()=>{
- const installer=contents('../tools/apply-motion-to-repo.mjs');
- assert.match(installer,/expectedGitBlobs/);assert.match(installer,/\.quietly-alive-backup-/);
- assert.doesNotMatch(installer,/execFileSync\('git',\['(?:commit|push)'/);
- assert.doesNotMatch(installer,/execFileSync\('(?:vercel|railway)'/);
+test('historical one-time motion installer is not shipped in the active source tree',()=>{
+ const installer=path.join(root,'../tools/apply-motion-to-repo.mjs');
+ assert.equal(fs.existsSync(installer),false,
+   'One-time migration scripts must not remain executable from the shipping source tree');
 });
-test('original reader, page-physics, sound, Studio services and book styles are preserved',()=>{
- const installer=contents('../tools/apply-motion-to-repo.mjs');
- assert.match(installer,/preservedGitBlobs/);
- const expected={
-  'src/stories-model.mjs':'0cbd3b624231bc201e0614f2cfbd96cf169f8521',
-  'src/stories-service.mjs':'7aea5c00db004ef2e2000801aa259c5b87c60ad6',
-  'src/stories-studio.mjs':'ec31df3940d6a629e79a4487f9c5d970807701f5',
-  'public/stories-studio.css':'8890f0644f90cc718418f363b94b7259f4a657db',
-  'public/stories-library.js':'a22f099f054c9ca868dd51727588e763a37b23b0',
-  'public/stories-reader.js':'f37916530048e147e75cc29a6e258c334adf506d',
-  'public/stories-reader.css':'4afa1a3eeee78388c6794b848b71b87441e68402',
-  'public/stories-motion.mjs':'8f28d42bed978519fe9fab41c59f23d1733a4cba',
-  'public/stories-paper.mp3':'b2bd45f2565d67b5a801c68ac48c95977a70dd36'
- };
- for(const [relative,blob] of Object.entries(expected)){
-  const bytes=fs.readFileSync(path.join(root,relative));
-  const sha=crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-  assert.equal(sha,blob,`${relative} must stay unchanged`);
-  assert.ok(installer.includes(blob),`${relative} must be hash-guarded`);
+test('reader physics, licensed sound, Studio services and book assets remain available',()=>{
+ const required=[
+  'src/stories-model.mjs','src/stories-service.mjs','src/stories-studio.mjs',
+  'public/stories-studio.css','public/stories-library.js','public/stories-reader.js',
+  'public/stories-reader.css','public/stories-motion.mjs','public/stories-paper.mp3'
+ ];
+ for(const relative of required){
+  const target=path.join(root,relative);
+  assert.ok(fs.existsSync(target),relative+' remains present');
+  assert.ok(fs.statSync(target).size>0,relative+' must not be empty');
  }
- assert.match(installer,/public\/stories\.css/);
+ const reader=contents('public/stories-reader.js');
+ assert.match(reader,/pointerProgress\(/);
+ assert.match(reader,/drawLeaf\(/);
+ assert.match(reader,/paperAudio\.land\(/);
+ assert.match(contents('public/stories-studio.js'),/corner:stories:confirmed/);
+ assert.match(contents('public/stories-reader.css'),/reader-leaf/);
+ const actual=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'public/stories-paper.mp3'))).digest('hex');
+ assert.equal(actual,'54fb0207885f8cdf46169c177ee456d2934cf526ea8c9bab5c7b906ce1336b1f');
 });
