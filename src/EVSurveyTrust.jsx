@@ -9,22 +9,22 @@ const assurances = [
   {
     title: 'Encrypted in transit',
     description: 'HTTPS protects answers while they travel between your browser and this website.',
-    icon: FiLock,
+    icon: <FiLock aria-hidden="true" />,
   },
   {
     title: 'Private research responses',
     description: 'Individual submissions are available only through the protected owner research workspace.',
-    icon: FiShield,
+    icon: <FiShield aria-hidden="true" />,
   },
   {
     title: 'No OTP or payment',
     description: 'We do not ask for passwords, OTPs, bank details, Aadhaar or vehicle registration numbers.',
-    icon: FiCheckCircle,
+    icon: <FiCheckCircle aria-hidden="true" />,
   },
   {
     title: 'You control your details',
     description: 'Your name is optional. A phone number is requested only if you agree to one research follow-up.',
-    icon: FiUserCheck,
+    icon: <FiUserCheck aria-hidden="true" />,
   },
 ];
 
@@ -64,8 +64,8 @@ export default function EVSurveyTrust({ open, onDismiss }) {
         </p>
       </div>
       <div className="evs-trust-assurances">
-        {assurances.map(({ title, description, icon: Icon }) => <div className="evs-trust-assurance" key={title}>
-          <span className="evs-trust-assurance-icon"><Icon aria-hidden="true" /></span>
+        {assurances.map(({ title, description, icon }) => <div className="evs-trust-assurance" key={title}>
+          <span className="evs-trust-assurance-icon">{icon}</span>
           <div><strong>{title}</strong><p>{description}</p></div>
         </div>)}
       </div>
