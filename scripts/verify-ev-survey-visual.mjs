@@ -50,26 +50,35 @@ try {
     await page.getByRole('button', { name: 'Start survey' }).click();
     await page.getByText('Consent required', { exact: true }).first().waitFor();
     await page.waitForFunction(() => {
-      const toastElement = document.querySelector('[data-sonner-toast]');
+      const toastElement = document.querySelector('[data-sileo-toast]');
       const survey = document.querySelector('.evs-page');
-      if (!toastElement || !survey) return false;
+      if (!toastElement || !survey || toastElement.dataset.ready !== 'true') return false;
       const toastRect = toastElement.getBoundingClientRect();
       const pageRect = survey.getBoundingClientRect();
       return toastRect.left >= -1 && toastRect.right <= innerWidth + 1 && toastRect.top >= pageRect.top - 1;
-    }, null, { timeout: 3500 });
-    await page.getByRole('alert').getByText('Please confirm').waitFor();
+    }, null, { timeout: 6000 });
+    assert.equal(await page.locator('.evs-error:visible').count(), 0, 'Only Sileo is visible, not the old error panel');
+    assert.equal(await page.locator('[data-sonner-toast]').count(), 0, 'Sonner is no longer mounted');
+    await page.locator('.evs-sr-only').getByText('Please confirm').waitFor({ state: 'attached' });
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Start survey' }).click();
     await page.getByRole('heading', { name: surveyTitle(SURVEY_DISPLAY_QUESTIONS[0]) }).waitFor();
     if (profile.name === 'desktop') {
       await page.getByRole('button', { name: 'Discard draft' }).click();
-      await page.getByText('Discard your answers?', { exact: true }).waitFor();
-      await page.getByRole('button', { name: 'Keep', exact: true }).click();
+      await page.getByText('Discard this draft?', { exact: true }).waitFor();
+      await page.locator('[data-sileo-button]').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('.evs-error:visible').count(), 0, 'No duplicate inline error on discard');
+      await page.locator('[data-sileo-button]').click();
+      await page.getByText('Draft discarded', { exact: true }).waitFor();
+      await page.getByRole('checkbox').check();
+      await page.getByRole('button', { name: 'Start survey' }).click();
       await page.getByRole('heading', { name: surveyTitle(SURVEY_DISPLAY_QUESTIONS[0]) }).waitFor();
     }
     await page.getByRole('button', { name: 'Next question' }).click();
     await page.getByText('Answer required', { exact: true }).first().waitFor();
-    await page.getByRole('alert').getByText('This answer is required.').first().waitFor();
+    await page.locator('.evs-sr-only').getByText('This answer is required.').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.evs-error:visible').count(), 0, profile.name + ' must not show a second error box');
+    assert.equal(await page.locator('#evs-ev_model').getAttribute('aria-invalid'), 'true', 'Invalid field remains accessible');
     const layout = await page.evaluate(() => {
       const dock = document.querySelector('.evs-actions');
       const button = document.querySelector('.evs-actions .evs-primary');
@@ -149,14 +158,24 @@ try {
     assert.equal(sequence.at(-1).id, phone ? 'follow_up_permission' : 'participant_phone');
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-review.png', fullPage: true });
     const submissions = [];
+    let failOnce = profile.name === 'desktop';
     await page.route('**/api/ev-survey', route => {
       submissions.push(route.request().postDataJSON());
+      if (failOnce) {
+        failOnce = false;
+        return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, message: 'Temporary network error' }) });
+      }
       return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, referenceId: 'EV-2026-123456789A' }) });
     });
-    await page.getByRole('button', { name: 'Send responses' }).click();
+    await page.getByRole('button', { name: 'Send responses', exact: true }).click();
+    if (profile.name === 'desktop') {
+      await page.getByText('Could not send responses', { exact: true }).first().waitFor();
+      assert.equal(await page.locator('.evs-error:visible').count(), 0, 'Failed submission shows only the Sileo toast');
+      await page.getByRole('button', { name: 'Send responses', exact: true }).click();
+    }
     await page.getByText('Response recorded', { exact: true }).first().waitFor();
     await page.getByText('EV-2026-123456789A').waitFor();
-    assert.equal(submissions.length, 1);
+    assert.equal(submissions.length, profile.name === 'desktop' ? 2 : 1);
     assert.equal(submissions[0].consent, true);
     assert.equal(submissions[0].answers.ev_model, 'Tata Nexon EV');
     assert.equal(submissions[0].answers.follow_up_permission, phone ? 'No, do not contact me' : 'Yes, contact me once about this EV research');

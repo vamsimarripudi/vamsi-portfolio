@@ -25,7 +25,9 @@ test('first-visit trust overlay can be dismissed and reopened without changing c
   assert.match(survey, /<EVSurveyTrust open=\{trustOpen\} onDismiss=\{dismissTrust\}\/>/);
   assert.match(overlay, /showModal\(\)/);
   assert.match(overlay, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); onDismiss\(\); \}\}/);
-  assert.match(survey, /draft\.consent \? patch\(\{ step: 0 \}\)/);
+  assert.match(survey, /const beginSurvey = \(\) => \{/);
+  assert.match(survey, /if \(!draft\.consent\)/);
+  assert.match(survey, /patch\(\{ step: 0 \}\)/);
 });
 
 test('overlay has accessible name and responsive, reduced-motion CSS', () => {
