@@ -20,7 +20,7 @@ test('both renderers load one shared typography contract after legacy component 
    assert.ok(styles.indexOf('/comfort.css')<styles.indexOf('/studio-theme.css?v=1'),'Private account appearance overrides the shared typography foundation only after it loads');
   }else assert.equal(styles.at(-1),'/corner-living-motion.css?v=qa1');
  }
- assert.match(read('corner/src/server.mjs'),/\['\/style.css','\/comfort.css'/);
+ assert.match(read('corner/src/server.mjs'),/'\/style\.css','\/comfort\.css'/);
 });
 test('title caps preserve rem scaling, readable inputs and keyboard/zoom escape paths',()=>{
  assert.match(shared,/--ui-title: clamp\(1\.5rem, 1\.375rem \+ \.625vw, 2rem\)/);
