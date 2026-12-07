@@ -14,8 +14,8 @@
   overscroll-behavior:contain;
   border:1px solid rgba(255,255,255,.17);
   border-radius:24px;
-  color:#f7f5ef;
-  background:#151815;
+  color:#f3fbff;
+  background:#122d3e;
   box-shadow:0 28px 95px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -27,73 +27,73 @@
 .evs-trust-card-top{display:flex;align-items:center;justify-content:space-between;gap:14px;}
 .evs-trust-mark{
   display:inline-flex;align-items:center;gap:9px;
-  color:#ff997c;font-size:11px;font-weight:800;letter-spacing:.15em;
+  color:#64e4d2;font-size:11px;font-weight:800;letter-spacing:.15em;
 }
 .evs-trust-mark svg{width:17px;height:17px;}
 .evs-trust-close{
   display:grid;place-items:center;flex:0 0 38px;
   width:38px;height:38px;border:1px solid rgba(255,255,255,.15);
-  border-radius:12px;background:rgba(255,255,255,.035);color:#dedbd2;cursor:pointer;
+  border-radius:12px;background:rgba(255,255,255,.035);color:#ecf9fc;cursor:pointer;
 }
 .evs-trust-close:hover{background:rgba(255,255,255,.12);}
 .evs-trust-close svg{height:18px;width:18px;}
 .evs-trust-hero{padding:19px 0 18px;}
 .evs-trust-hero-icon{
   width:45px;height:45px;display:grid;place-items:center;margin-bottom:16px;
-  border:1px solid rgba(255,117,84,.33);border-radius:15px;
-  background:rgba(255,117,84,.1);color:#ff997c;
+  border:1px solid rgba(67,218,194,.33);border-radius:15px;
+  background:rgba(67,218,194,.1);color:#64e4d2;
 }
 .evs-trust-hero-icon svg{width:22px;height:22px;}
 .evs-trust-eyebrow{
   margin:0 0 8px;font-size:10px;font-weight:800;letter-spacing:.16em;
-  color:#ff997c;
+  color:#64e4d2;
 }
 .evs-trust-hero h2{
   font-size:clamp(27px,5vw,38px);font-weight:780;line-height:1.08;
   letter-spacing:-.05em;margin:0;
 }
-.evs-trust-hero h2 em{font-family:Georgia,"Times New Roman",serif;font-weight:450;color:#ff9575;}
+.evs-trust-hero h2 em{font-family:Georgia,"Times New Roman",serif;font-weight:450;color:#68dbc7;}
 .evs-trust-hero>p:last-child{
-  margin:12px 0 0;max-width:480px;color:#babdb4;font-size:13px;line-height:1.55;
+  margin:12px 0 0;max-width:480px;color:#b4cdd8;font-size:13px;line-height:1.55;
 }
 .evs-trust-assurances{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
 .evs-trust-assurance{
   display:flex;align-items:flex-start;gap:11px;
   padding:14px 12px;min-width:0;
   border:1px solid rgba(255,255,255,.095);border-radius:14px;
-  background:#1c201c;
+  background:#193a4b;
 }
 .evs-trust-assurance-icon{
   display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;
-  background:rgba(255,117,84,.09);border-radius:10px;color:#ff9c80;
+  background:rgba(67,218,194,.09);border-radius:10px;color:#69e7d3;
 }
 .evs-trust-assurance-icon svg{width:17px;height:17px;}
 .evs-trust-assurance strong{font-size:12px;font-weight:760;line-height:1.35;display:block;}
-.evs-trust-assurance p{font-size:11.5px;line-height:1.5;color:#b9bcb5;margin:5px 0 0;}
-.evs-trust-fineprint{font-size:10.5px;color:#a9aaa2;line-height:1.6;margin:14px 0 0;}
+.evs-trust-assurance p{font-size:11.5px;line-height:1.5;color:#b4cdd8;margin:5px 0 0;}
+.evs-trust-fineprint{font-size:10.5px;color:#97b8c6;line-height:1.6;margin:14px 0 0;}
 .evs-trust-actions{border-top:1px solid rgba(255,255,255,.09);padding-top:16px;margin-top:16px;}
 .evs-trust-continue{
   width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:0 18px;border:0;border-radius:12px;
-  background:#ff8966;color:#171915;font-size:14px;font-weight:800;cursor:pointer;
+  background:#43dac2;color:#0b2836;font-size:14px;font-weight:800;cursor:pointer;
 }
-.evs-trust-continue:hover{background:#ffac94;}
+.evs-trust-continue:hover{background:#89efdd;}
 .evs-trust-continue svg{width:19px;height:19px;}
 .evs-trust-links{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:13px;}
 .evs-trust-links a{
   display:inline-flex;align-items:center;gap:5px;text-decoration:underline;
-  text-underline-offset:3px;color:#c8c9c2;font-size:11px;min-height:34px;
+  text-underline-offset:3px;color:#c4dfe7;font-size:11px;min-height:34px;
 }
 .evs-trust-links svg{width:12px;height:12px;}
 .evs-trust-dialog button:focus-visible,.evs-trust-dialog a:focus-visible{
-  outline:3px solid #ffaf8f;outline-offset:3px;
+  outline:3px solid #89efdd;outline-offset:3px;
 }
 .evs-security-trigger{
   display:inline-flex;align-items:center;gap:.5rem;
   border:1px solid rgba(255,255,255,.17);border-radius:999px;
   padding:6px 11px;background:rgba(255,255,255,.05);cursor:pointer;
 }
-.evs-security-trigger:hover{color:#fff;background:rgba(255,117,84,.13);border-color:rgba(255,117,84,.4);}
+.evs-security-trigger:hover{color:#fff;background:rgba(67,218,194,.13);border-color:rgba(67,218,194,.4);}
 .evs-security-mobile{display:none;}
 @media(max-width:560px){
   .evs-trust-dialog{
@@ -127,4 +127,31 @@
 }
 @media(prefers-reduced-motion:reduce){
   .evs-trust-dialog,.evs-trust-dialog *{scroll-behavior:auto!important;transition:none!important;}
+}
+
+
+/* Compact trust-first palette: midnight navy + clear teal. */
+.evs-trust-dialog{background:linear-gradient(150deg,#16384b,#102a3c 80%);border-color:rgba(122,207,223,.24);color:#f3fbff}
+.evs-trust-dialog::backdrop{background:rgba(4,19,30,.79)}
+.evs-trust-hero{padding:12px 0 15px}
+.evs-trust-hero-icon{margin-bottom:10px}
+.evs-trust-hero h2{letter-spacing:-.045em}
+.evs-trust-hero>p:last-child{max-width:410px;margin-top:8px}
+.evs-trust-assurances{gap:8px}
+.evs-trust-assurance{padding:11px 12px;background:rgba(24,62,79,.75);border-color:rgba(138,207,220,.16);border-radius:12px}
+.evs-trust-assurance strong{font-size:12px}
+.evs-trust-assurance p{font-size:11.5px;line-height:1.45;margin-top:3px}
+.evs-trust-assurance-icon{border:1px solid rgba(67,218,194,.20)}
+.evs-trust-continue{background:#43dac2;color:#082b39}
+.evs-trust-continue:hover{background:#79edda;color:#082b39}
+.evs-trust-fineprint{margin-top:10px;font-size:10.5px;color:#a6c5d0}
+.evs-trust-actions{margin-top:12px;padding-top:12px}
+.evs-trust-links{margin-top:9px}
+.evs-security-trigger{background:rgba(67,218,194,.10);border-color:rgba(67,218,194,.2)}
+@media(max-width:560px){
+ .evs-trust-hero{padding:8px 0 11px}
+ .evs-trust-assurance{padding:9px 10px}
+ .evs-trust-hero h2{font-size:clamp(25px,7vw,32px)}
+ .evs-trust-fineprint{margin-top:8px}
+ .evs-trust-actions{margin-top:8px;padding-top:9px}
 }

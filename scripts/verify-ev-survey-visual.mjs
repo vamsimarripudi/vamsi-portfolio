@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
 import { SURVEY_QUESTIONS } from '../shared/ev-survey.mjs';
+import { surveyTitle } from '../src/ev-survey-copy.mjs';
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -16,7 +17,7 @@ try {
     const phone = profile.name.startsWith('mobile');
     page.on('pageerror', err => errors.push(err.message));
     await page.goto('http://127.0.0.1:4173/ev-survey', { waitUntil: 'networkidle' });
-    const securityCard = page.getByRole('dialog', { name: /Your responses, handled carefully/i });
+    const securityCard = page.getByRole('dialog', { name: /Your data. Your choice./i });
     await securityCard.waitFor();
     await page.getByText('Encrypted in transit', { exact: true }).waitFor();
     await page.getByText('Private research responses', { exact: true }).waitFor();
@@ -45,11 +46,11 @@ try {
     assert.ok(firstViewport.scrollWidth <= firstViewport.width + 1, profile.name + ' intro must not overflow horizontally');
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-intro.png', fullPage: true });
 
-    await page.getByRole('button', { name: 'Start interview' }).click();
+    await page.getByRole('button', { name: 'Start survey' }).click();
     await page.getByRole('alert').getByText('Please confirm').waitFor();
     await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Start interview' }).click();
-    await page.getByRole('heading', { name: SURVEY_QUESTIONS[0].title }).waitFor();
+    await page.getByRole('button', { name: 'Start survey' }).click();
+    await page.getByRole('heading', { name: surveyTitle(SURVEY_QUESTIONS[0]) }).waitFor();
     const layout = await page.evaluate(() => {
       const dock = document.querySelector('.evs-actions');
       const button = document.querySelector('.evs-actions .evs-primary');
@@ -85,7 +86,7 @@ try {
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-question.png', fullPage: true });
 
     for (const [index, question] of SURVEY_QUESTIONS.entries()) {
-      await page.getByRole('heading', { name: question.title }).waitFor();
+      await page.getByRole('heading', { name: surveyTitle(question) }).waitFor();
       if (question.type === 'single' || question.type === 'multi') {
         if (phone) {
           const size = await page.locator('.evs-choice').first().evaluate(element => ({ height: element.getBoundingClientRect().height, fontSize: parseFloat(getComputedStyle(element).fontSize) }));
@@ -93,7 +94,7 @@ try {
         }
         await page.getByRole('button', { name: question.id === 'follow_up_permission' && phone ? question.options[1] : question.options[0], exact: true }).click();
       } else if (question.id === 'participant_phone' && phone) {
-        await page.getByText('The owner declined follow-up, so no mobile number is requested.').waitFor();
+        await page.getByText('No contact requested. Skip this step.').waitFor();
         assert.equal(await page.locator('#evs-participant_phone').count(), 0);
       } else {
         const input = page.locator('#evs-' + question.id);
@@ -118,14 +119,14 @@ try {
         await page.getByRole('button', { name: index === SURVEY_QUESTIONS.length - 1 ? 'Review answers' : 'Next question' }).click();
       }
     }
-    await page.getByRole('heading', { name: 'Review the conversation.' }).waitFor();
+    await page.getByRole('heading', { name: 'Check your answers.' }).waitFor();
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-review.png', fullPage: true });
     const submissions = [];
     await page.route('**/api/ev-survey', route => {
       submissions.push(route.request().postDataJSON());
       return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, referenceId: 'EV-2026-123456789A' }) });
     });
-    await page.getByRole('button', { name: 'Submit interview' }).click();
+    await page.getByRole('button', { name: 'Send responses' }).click();
     await page.getByText('EV-2026-123456789A').waitFor();
     assert.equal(submissions.length, 1);
     assert.equal(submissions[0].consent, true);

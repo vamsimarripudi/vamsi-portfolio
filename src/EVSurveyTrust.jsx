@@ -3,27 +3,26 @@ import { Link } from 'react-router-dom';
 import { FiArrowRight, FiCheckCircle, FiExternalLink, FiLock, FiShield, FiUserCheck, FiX } from 'react-icons/fi';
 import './EVSurveyTrust.css';
 
-// Facts in this dialog describe the existing survey workflow. They do not
-// imply end-to-end encryption, a security certification, or official affiliation.
+// These are factual descriptions of the present survey, not E2E encryption claims.
 const assurances = [
   {
     title: 'Encrypted in transit',
-    description: 'HTTPS protects answers while they travel between your browser and this website.',
+    description: 'HTTPS protects answers while they travel to this site.',
     icon: <FiLock aria-hidden="true" />,
   },
   {
     title: 'Private research responses',
-    description: 'Individual submissions are available only through the protected owner research workspace.',
+    description: 'Only the researcher can view individual entries.',
     icon: <FiShield aria-hidden="true" />,
   },
   {
     title: 'No OTP or payment',
-    description: 'We do not ask for passwords, OTPs, bank details, Aadhaar or vehicle registration numbers.',
+    description: 'No bank details, Aadhaar or vehicle plates.',
     icon: <FiCheckCircle aria-hidden="true" />,
   },
   {
-    title: 'You control your details',
-    description: 'Your name is optional. A phone number is requested only if you agree to one research follow-up.',
+    title: 'Your contact, your choice',
+    description: 'Name is optional. Phone only with your permission.',
     icon: <FiUserCheck aria-hidden="true" />,
   },
 ];
@@ -55,13 +54,10 @@ export default function EVSurveyTrust({ open, onDismiss }) {
         </button>
       </div>
       <div className="evs-trust-hero">
-        <span className="evs-trust-hero-icon" aria-hidden="true"><FiLock /></span>
-        <p className="evs-trust-eyebrow">EV OWNER EXPERIENCE STUDY</p>
-        <h2 id="evs-trust-title">Your responses,<br/><em>handled carefully.</em></h2>
-        <p id="evs-trust-summary">
-          This is independent research by Vamsi Marripudi. Here is what we protect,
-          what we collect, and how you can verify this survey before taking part.
-        </p>
+        <span className="evs-trust-hero-icon" aria-hidden="true"><FiShield /></span>
+        <p className="evs-trust-eyebrow">INDEPENDENT EV RESEARCH</p>
+        <h2 id="evs-trust-title">Your data.<br/><em>Your choice.</em></h2>
+        <p id="evs-trust-summary">A short, voluntary study by Vamsi Marripudi.</p>
       </div>
       <div className="evs-trust-assurances">
         {assurances.map(({ title, description, icon }) => <div className="evs-trust-assurance" key={title}>
@@ -70,8 +66,7 @@ export default function EVSurveyTrust({ open, onDismiss }) {
         </div>)}
       </div>
       <p className="evs-trust-fineprint">
-        HTTPS protects data in transit; this is not a claim of end-to-end encryption.
-        Participation is voluntary, and individual answers are not published.
+        HTTPS protects answers in transit, not end-to-end encryption. Participation is voluntary.
       </p>
       <div className="evs-trust-actions">
         <button className="evs-trust-continue" type="button" onClick={onDismiss}>

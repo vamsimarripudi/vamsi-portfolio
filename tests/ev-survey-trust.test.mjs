@@ -8,9 +8,9 @@ test('EV survey displays an honest security and privacy explanation without pret
   const trust = read('src/EVSurveyTrust.jsx');
   assert.match(trust, /Encrypted in transit/);
   assert.match(trust, /HTTPS protects answers/);
-  assert.match(trust, /not a claim of end-to-end encryption/);
+  assert.match(trust, /not end-to-end encryption/);
   assert.match(trust, /No OTP or payment/);
-  assert.match(trust, /phone number is requested only if you agree/);
+  assert.match(trust, /Phone only with your permission/);
   assert.match(trust, /to="\/privacy"/);
   assert.match(trust, /to="\/"/);
   assert.doesNotMatch(trust, /fully encrypted|100% secure|guaranteed safe/i);
