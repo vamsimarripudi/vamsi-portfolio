@@ -17,7 +17,7 @@ test('Sileo 0.1.6 replaces Sonner with no duplicate toast dependency', () => {
 test('EV survey has one Sileo toaster with validation, loading, error, success and safe discard', () => {
   const page = read('src/EVSurvey.jsx');
   assert.match(page, /import \{ Toaster, sileo \} from 'sileo'/);
-  assert.match(page, /<Toaster[\s\S]*?position="top-center"/);
+  assert.match(page, /<Toaster[\s\S]*?position=\{toastPosition\}/);
   assert.match(page, /import '\.\/EVSurveySileo\.css'/);
   assert.match(page, /sileo\.warning|notify\('warning'/);
   assert.match(page, /notify\('error', 'Answer required'/);
@@ -41,4 +41,17 @@ test('validation exposes accessible field descriptions without a second visible 
   assert.match(css, /\[data-sileo-viewport\]/);
   assert.match(css, /@media\(max-width:650px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test('Sileo text contrast and responsive position keep notifications out of the question area', () => {
+  const page = read('src/EVSurvey.jsx');
+  const css = read('src/EVSurveySileo.css');
+  assert.match(page, /matchMedia\('\(min-width: 981px\)'\)/);
+  assert.match(page, /'bottom-left' : 'top-center'/);
+  assert.match(page, /position=\{toastPosition\}/);
+  assert.match(page, /position: toastPosition/);
+  assert.match(css, /\[data-sileo-viewport\] \[data-sileo-description\]/);
+  assert.match(css, /color: #e6f5fa !important/);
+  assert.match(css, /@media\(min-width:981px\)/);
+  assert.match(css, /--sileo-width: min\(304px, 22vw\)/);
 });

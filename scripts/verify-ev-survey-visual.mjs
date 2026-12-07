@@ -76,6 +76,40 @@ try {
     }
     await page.getByRole('button', { name: 'Next question' }).click();
     await page.getByText('Answer required', { exact: true }).first().waitFor();
+    await page.waitForFunction(() => {
+      const toast = document.querySelector('[data-sileo-toast]');
+      const description = document.querySelector('[data-sileo-description]');
+      return toast?.dataset.ready === 'true' && description && getComputedStyle(description).opacity === '1';
+    }, null, { timeout: 4500 });
+    const toastContrast = await page.evaluate(() => {
+      const toast = document.querySelector('[data-sileo-toast]');
+      const description = document.querySelector('[data-sileo-description]');
+      const viewport = document.querySelector('[data-sileo-viewport]');
+      const progress = document.querySelector('.evs-progress');
+      const workspace = document.querySelector('.evs-workspace');
+      const d = description.getBoundingClientRect();
+      const t = toast.getBoundingClientRect();
+      const p = progress.getBoundingClientRect();
+      const w = workspace.getBoundingClientRect();
+      return {
+        descriptionColor: getComputedStyle(description).color,
+        descriptionFontSize: parseFloat(getComputedStyle(description).fontSize),
+        toastRect: { left: t.left, right: t.right, top: t.top, bottom: t.bottom },
+        progressTop: p.top,
+        workspaceLeft: w.left,
+        toastPosition: viewport.dataset.position,
+        descriptionVisible: d.width > 0 && d.height > 0,
+      };
+    });
+    assert.equal(toastContrast.descriptionColor, 'rgb(230, 245, 250)', profile.name + ' Sileo description must be readable on dark background');
+    assert.ok(toastContrast.descriptionFontSize >= 13 && toastContrast.descriptionVisible, profile.name + ' Sileo description must be visible and legible');
+    if (page.viewportSize().width > 980) {
+      assert.equal(toastContrast.toastPosition, 'bottom-left', 'Desktop Sileo should not cover the form');
+      assert.ok(toastContrast.toastRect.right < toastContrast.workspaceLeft - 5, profile.name + ' Sileo must remain outside the question panel');
+    } else {
+      assert.equal(toastContrast.toastPosition, 'top-center', 'Mobile/tablet Sileo should remain above the question');
+      assert.ok(toastContrast.toastRect.bottom <= toastContrast.progressTop - 4, profile.name + ' Sileo must not cover the progress bar');
+    }
     await page.locator('.evs-sr-only').getByText('This answer is required.').waitFor({ state: 'attached' });
     assert.equal(await page.locator('.evs-error:visible').count(), 0, profile.name + ' must not show a second error box');
     assert.equal(await page.locator('#evs-ev_model').getAttribute('aria-invalid'), 'true', 'Invalid field remains accessible');

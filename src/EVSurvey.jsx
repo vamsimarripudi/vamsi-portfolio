@@ -76,6 +76,8 @@ function QuestionInput({ question, answer, onChange, onAdvance, error }) {
 export default function EVSurvey() {
   const [draft, setDraft] = useState(loadDraft);
   const [trustOpen, setTrustOpen] = useState(() => !trustExplainedThisSession());
+  const [toastPosition, setToastPosition] = useState(() =>
+    window.matchMedia('(min-width: 981px)').matches ? 'bottom-left' : 'top-center');
   const headingRef = useRef(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -108,6 +110,13 @@ export default function EVSurvey() {
     };
   }, []);
 
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 981px)');
+    const syncPosition = () => setToastPosition(query.matches ? 'bottom-left' : 'top-center');
+    query.addEventListener('change', syncPosition);
+    return () => query.removeEventListener('change', syncPosition);
+  }, []);
+
   useEffect(() => { if (started && !complete) headingRef.current?.focus({ preventScroll: true }); }, [index, started, complete]);
   useEffect(() => {
     if (complete) return;
@@ -116,12 +125,12 @@ export default function EVSurvey() {
   }, [draft, complete]);
 
   const notify = (type, title, description) => {
-    sileo.clear('top-center');
-    sileo[type]({ title, description, duration: 4200 });
+    sileo.clear(toastPosition);
+    sileo[type]({ title, description, duration: 3500, position: toastPosition });
   };
   const patch = (change) => {
     setError('');
-    sileo.clear('top-center');
+    sileo.clear(toastPosition);
     setDraft(previous => ({ ...previous, ...change }));
   };
   const answer = (value) => patch({ answers: { ...draft.answers, [current.id]: value, ...(current.id === 'follow_up_permission' && value === 'No, do not contact me' ? { participant_phone: '' } : {}) } });
@@ -153,7 +162,7 @@ export default function EVSurvey() {
     }
     setBusy(true);
     setError('');
-    sileo.clear('top-center');
+    sileo.clear(toastPosition);
     try {
       const referenceId = await sileo.promise(
         async () => {
@@ -170,7 +179,7 @@ export default function EVSurvey() {
           loading: { title: 'Sending your responses…', description: 'Please keep this tab open.' },
           success: { title: 'Response recorded', description: 'Saved privately. Thank you.' },
           error: { title: 'Could not send responses', description: 'Your answers remain on this device. Please retry.' },
-          position: 'top-center',
+          position: toastPosition,
         },
       );
       setComplete(referenceId);
@@ -181,10 +190,11 @@ export default function EVSurvey() {
   };
   const reset = () => { setComplete(''); setError(''); setHoneypot(''); setDraft(freshDraft()); };
   const discardDraft = () => {
-    sileo.clear('top-center');
+    sileo.clear(toastPosition);
     sileo.action({
       title: 'Discard this draft?',
       description: 'Your answers stay unless you confirm.',
+      position: toastPosition,
       duration: 9000,
       button: {
         title: 'Discard',
@@ -211,9 +221,13 @@ export default function EVSurvey() {
   return <main className="evs-page" id="main-content">
     <Toaster
       theme="dark"
-      position="top-center"
-      offset={{ top: 'calc(var(--evs-frame-top, 84px) + 14px)' }}
-      options={{ fill: '#102e40', roundness: 16, duration: 4300 }}
+      position={toastPosition}
+      offset={{
+        top: 'calc(var(--evs-frame-top, 84px) + 14px)',
+        bottom: 'max(18px, env(safe-area-inset-bottom))',
+        left: 'max(16px, env(safe-area-inset-left))',
+      }}
+      options={{ fill: '#0b2938', roundness: 14, duration: 3500 }}
     />
     <div className="evs-frame">
       <div className="evs-topline">

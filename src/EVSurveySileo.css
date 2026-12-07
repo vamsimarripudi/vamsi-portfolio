@@ -66,3 +66,41 @@
 @media(prefers-reduced-motion:reduce) {
   [data-sileo-viewport] { --sileo-duration: 1ms; }
 }
+
+
+/* Contrast and positioning: Sileo descriptions otherwise inherit the dark
+   portfolio body text color when the viewport is rendered in a portal. */
+[data-sileo-viewport] [data-sileo-toast],
+[data-sileo-viewport] [data-sileo-content],
+[data-sileo-viewport] [data-sileo-description] {
+  color: #f2fbff !important;
+}
+[data-sileo-viewport] [data-sileo-description] {
+  color: #e6f5fa !important;
+  opacity: 1;
+  font-size: 13px;
+  line-height: 1.48;
+  font-weight: 500;
+  padding: 10px 14px;
+}
+[data-sileo-viewport] [data-sileo-title] {
+  font-size: 14px;
+  font-weight: 760;
+  line-height: 1.4;
+}
+[data-sileo-viewport] [data-sileo-toast] {
+  filter: drop-shadow(0 14px 25px rgba(2, 14, 22, .32));
+}
+@media(min-width:981px) {
+  /* Toasts live in the sparse left information column on desktop, not over
+     the survey's progress bar or question heading. */
+  [data-sileo-viewport][data-position="bottom-left"] {
+    --sileo-width: min(304px, 22vw);
+  }
+}
+@media(max-width:650px) {
+  [data-sileo-viewport] [data-sileo-description] {
+    font-size: 13px;
+    padding: 8px 13px;
+  }
+}
