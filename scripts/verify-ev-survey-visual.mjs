@@ -20,6 +20,8 @@ try {
     await securityCard.waitFor();
     await page.getByText('Encrypted in transit', { exact: true }).waitFor();
     await page.getByText('Private research responses', { exact: true }).waitFor();
+    assert.equal(await securityCard.getByRole('link', { name: 'Read privacy notice' }).getAttribute('href'), '/privacy');
+    assert.equal(await securityCard.getByRole('link', { name: /Verify the website/ }).getAttribute('href'), '/');
     const bounds = await securityCard.evaluate(element => {
       const rect = element.getBoundingClientRect();
       return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: innerWidth, height: innerHeight };
