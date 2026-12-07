@@ -3,9 +3,14 @@ import { Link } from 'react-router-dom';
 import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle, FiChevronRight, FiClock, FiLock, FiRotateCcw, FiShield, FiUsers, FiWifiOff, FiZap } from 'react-icons/fi';
 import { SURVEY_QUESTIONS, SURVEY_SECTIONS, SURVEY_VERSION, validateSurveyAnswers } from '../shared/ev-survey.mjs';
 import './EVSurvey.css';
+import EVSurveyTrust from './EVSurveyTrust.jsx';
 
 const STORAGE_KEY = 'vm-ev-owner-interview-v2';
 const EXPIRY = 7 * 24 * 60 * 60 * 1000;
+const TRUST_EXPLAINED_KEY = 'vm-ev-survey-trust-explained-v1';
+function trustExplainedThisSession() {
+  try { return sessionStorage.getItem(TRUST_EXPLAINED_KEY) === '1'; } catch { return false; }
+}
 const PHASES = ['About you', 'Vehicle profile', 'Real experience', 'Value & permission'];
 const freshDraft = () => ({ step: -1, answers: {}, consent: false, submissionId: crypto.randomUUID() });
 
@@ -82,6 +87,7 @@ function QuestionInput({ question, answer, onChange, onAdvance }) {
 
 export default function EVSurvey() {
   const [draft, setDraft] = useState(loadDraft);
+  const [trustOpen, setTrustOpen] = useState(() => !trustExplainedThisSession());
   const headingRef = useRef(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -158,12 +164,16 @@ export default function EVSurvey() {
   };
   const reset = () => { setComplete(''); setError(''); setHoneypot(''); setDraft(freshDraft()); };
   const discardDraft = () => { if (window.confirm('Discard all answers from this device?')) reset(); };
+  const dismissTrust = () => {
+    try { sessionStorage.setItem(TRUST_EXPLAINED_KEY, '1'); } catch { /* Keep the dialog optional if session storage is disabled. */ }
+    setTrustOpen(false);
+  };
 
   return <main className="evs-page" id="main-content">
     <div className="evs-frame">
       <div className="evs-topline">
         <span>INDEPENDENT FIELD RESEARCH <span aria-hidden="true">/</span> 2026</span>
-        <span className="evs-top-private"><FiLock aria-hidden="true"/> Private responses</span>
+        <button type="button" className="evs-top-private evs-security-trigger" aria-label="Security & privacy" aria-haspopup="dialog" onClick={() => setTrustOpen(true)}><FiLock aria-hidden="true"/><span className="evs-security-desktop">Security & privacy</span><span className="evs-security-mobile">Safety info</span></button>
       </div>
 
       <div className="evs-shell">
@@ -272,6 +282,7 @@ export default function EVSurvey() {
         </section>
       </div>
     </div>
+    <EVSurveyTrust open={trustOpen} onDismiss={dismissTrust}/>
     <input className="evs-honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={event => setHoneypot(event.target.value)} name="website"/>
   </main>;
 }

@@ -16,6 +16,26 @@ try {
     const phone = profile.name.startsWith('mobile');
     page.on('pageerror', err => errors.push(err.message));
     await page.goto('http://127.0.0.1:4173/ev-survey', { waitUntil: 'networkidle' });
+    const securityCard = page.getByRole('dialog', { name: /Your responses, handled carefully/i });
+    await securityCard.waitFor();
+    await page.getByText('Encrypted in transit', { exact: true }).waitFor();
+    await page.getByText('Private research responses', { exact: true }).waitFor();
+    const bounds = await securityCard.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: innerWidth, height: innerHeight };
+    });
+    assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1, profile.name + ' trust dialog must fit viewport width');
+    assert.ok(bounds.top >= -1 && bounds.bottom <= bounds.height + 1, profile.name + ' trust dialog must fit viewport height');
+    await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-security.png', fullPage: true });
+    await securityCard.getByRole('button', { name: 'Continue to survey' }).click();
+    await securityCard.waitFor({ state: 'hidden' });
+    // Showing the card once per tab avoids repeatedly interrupting the interview.
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await page.getByRole('dialog').count(), 0, 'Dismissed trust card should stay dismissed within this tab');
+    await page.getByRole('button', { name: 'Security & privacy' }).click();
+    await securityCard.waitFor();
+    await page.keyboard.press('Escape');
+    await securityCard.waitFor({ state: 'hidden' });
     await page.locator('.evs-intro h1').waitFor();
     const firstViewport = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(firstViewport.scrollWidth <= firstViewport.width + 1, profile.name + ' intro must not overflow horizontally');

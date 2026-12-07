@@ -1,0 +1,130 @@
+/* A native modal dialog gives the first-visit trust card focus containment,
+   Escape support and a top-layer backdrop without new dependencies. */
+.evs-trust-dialog{
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(570px,calc(100vw - 32px));
+  max-width:none;
+  max-height:min(92dvh,760px);
+  margin:auto;
+  padding:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:24px;
+  color:#f7f5ef;
+  background:#151815;
+  box-shadow:0 28px 95px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.evs-trust-dialog::backdrop{
+  background:rgba(3,6,4,.82);
+  backdrop-filter:blur(9px);
+}
+.evs-trust-card{padding:clamp(18px,3.9vw,30px);box-sizing:border-box;}
+.evs-trust-card-top{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.evs-trust-mark{
+  display:inline-flex;align-items:center;gap:9px;
+  color:#ff997c;font-size:11px;font-weight:800;letter-spacing:.15em;
+}
+.evs-trust-mark svg{width:17px;height:17px;}
+.evs-trust-close{
+  display:grid;place-items:center;flex:0 0 38px;
+  width:38px;height:38px;border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;background:rgba(255,255,255,.035);color:#dedbd2;cursor:pointer;
+}
+.evs-trust-close:hover{background:rgba(255,255,255,.12);}
+.evs-trust-close svg{height:18px;width:18px;}
+.evs-trust-hero{padding:19px 0 18px;}
+.evs-trust-hero-icon{
+  width:45px;height:45px;display:grid;place-items:center;margin-bottom:16px;
+  border:1px solid rgba(255,117,84,.33);border-radius:15px;
+  background:rgba(255,117,84,.1);color:#ff997c;
+}
+.evs-trust-hero-icon svg{width:22px;height:22px;}
+.evs-trust-eyebrow{
+  margin:0 0 8px;font-size:10px;font-weight:800;letter-spacing:.16em;
+  color:#ff997c;
+}
+.evs-trust-hero h2{
+  font-size:clamp(27px,5vw,38px);font-weight:780;line-height:1.08;
+  letter-spacing:-.05em;margin:0;
+}
+.evs-trust-hero h2 em{font-family:Georgia,"Times New Roman",serif;font-weight:450;color:#ff9575;}
+.evs-trust-hero>p:last-child{
+  margin:12px 0 0;max-width:480px;color:#babdb4;font-size:13px;line-height:1.55;
+}
+.evs-trust-assurances{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.evs-trust-assurance{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:14px 12px;min-width:0;
+  border:1px solid rgba(255,255,255,.095);border-radius:14px;
+  background:#1c201c;
+}
+.evs-trust-assurance-icon{
+  display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;
+  background:rgba(255,117,84,.09);border-radius:10px;color:#ff9c80;
+}
+.evs-trust-assurance-icon svg{width:17px;height:17px;}
+.evs-trust-assurance strong{font-size:12px;font-weight:760;line-height:1.35;display:block;}
+.evs-trust-assurance p{font-size:11.5px;line-height:1.5;color:#b9bcb5;margin:5px 0 0;}
+.evs-trust-fineprint{font-size:10.5px;color:#a9aaa2;line-height:1.6;margin:14px 0 0;}
+.evs-trust-actions{border-top:1px solid rgba(255,255,255,.09);padding-top:16px;margin-top:16px;}
+.evs-trust-continue{
+  width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 18px;border:0;border-radius:12px;
+  background:#ff8966;color:#171915;font-size:14px;font-weight:800;cursor:pointer;
+}
+.evs-trust-continue:hover{background:#ffac94;}
+.evs-trust-continue svg{width:19px;height:19px;}
+.evs-trust-links{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:13px;}
+.evs-trust-links a{
+  display:inline-flex;align-items:center;gap:5px;text-decoration:underline;
+  text-underline-offset:3px;color:#c8c9c2;font-size:11px;min-height:34px;
+}
+.evs-trust-links svg{width:12px;height:12px;}
+.evs-trust-dialog button:focus-visible,.evs-trust-dialog a:focus-visible{
+  outline:3px solid #ffaf8f;outline-offset:3px;
+}
+.evs-security-trigger{
+  display:inline-flex;align-items:center;gap:.5rem;
+  border:1px solid rgba(255,255,255,.17);border-radius:999px;
+  padding:6px 11px;background:rgba(255,255,255,.05);cursor:pointer;
+}
+.evs-security-trigger:hover{color:#fff;background:rgba(255,117,84,.13);border-color:rgba(255,117,84,.4);}
+.evs-security-mobile{display:none;}
+@media(max-width:560px){
+  .evs-trust-dialog{
+    width:calc(100vw - 22px);
+    max-height:calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius:19px;
+  }
+  .evs-trust-card{padding:17px;}
+  .evs-trust-hero{padding:14px 0;}
+  .evs-trust-hero-icon{width:37px;height:37px;margin-bottom:12px;}
+  .evs-trust-hero-icon svg{width:19px;height:19px;}
+  .evs-trust-hero h2{font-size:clamp(25px,7vw,33px);}
+  .evs-trust-hero>p:last-child{font-size:12px;margin-top:10px;}
+  .evs-trust-assurances{grid-template-columns:1fr;gap:7px;}
+  .evs-trust-assurance{padding:10px 11px;gap:10px;border-radius:12px;}
+  .evs-trust-assurance-icon{flex-basis:29px;width:29px;height:29px;}
+  .evs-trust-assurance p{font-size:11px;margin-top:3px;}
+  .evs-trust-fineprint{font-size:10px;margin-top:10px;}
+  .evs-trust-actions{padding-top:12px;margin-top:12px;}
+  .evs-trust-continue{min-height:49px;}
+  .evs-security-trigger{padding:5px 8px;}
+  .evs-security-desktop{display:none;}
+  .evs-security-mobile{display:inline;font-size:11px;}
+}
+@media(max-height:680px){
+  .evs-trust-dialog{max-height:calc(100dvh - 14px);border-radius:16px;}
+  .evs-trust-card{padding:14px;}
+  .evs-trust-hero-icon{margin-bottom:8px;}
+  .evs-trust-hero{padding:9px 0 11px;}
+  .evs-trust-hero>p:last-child{margin-top:7px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .evs-trust-dialog,.evs-trust-dialog *{scroll-behavior:auto!important;transition:none!important;}
+}
