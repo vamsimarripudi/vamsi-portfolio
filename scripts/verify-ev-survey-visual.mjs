@@ -36,6 +36,8 @@ try {
     await securityCard.waitFor();
     await page.keyboard.press('Escape');
     await securityCard.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.evs-consent input[type="checkbox"]').isChecked(), false,
+      'Viewing or dismissing security information does not grant survey consent');
     await page.locator('.evs-intro h1').waitFor();
     const firstViewport = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
     assert.ok(firstViewport.scrollWidth <= firstViewport.width + 1, profile.name + ' intro must not overflow horizontally');
