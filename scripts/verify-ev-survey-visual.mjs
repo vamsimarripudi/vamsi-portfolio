@@ -48,10 +48,28 @@ try {
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-intro.png', fullPage: true });
 
     await page.getByRole('button', { name: 'Start survey' }).click();
+    await page.getByText('Consent required', { exact: true }).first().waitFor();
+    await page.waitForFunction(() => {
+      const toastElement = document.querySelector('[data-sonner-toast]');
+      const survey = document.querySelector('.evs-page');
+      if (!toastElement || !survey) return false;
+      const toastRect = toastElement.getBoundingClientRect();
+      const pageRect = survey.getBoundingClientRect();
+      return toastRect.left >= -1 && toastRect.right <= innerWidth + 1 && toastRect.top >= pageRect.top - 1;
+    }, null, { timeout: 3500 });
     await page.getByRole('alert').getByText('Please confirm').waitFor();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Start survey' }).click();
     await page.getByRole('heading', { name: surveyTitle(SURVEY_DISPLAY_QUESTIONS[0]) }).waitFor();
+    if (profile.name === 'desktop') {
+      await page.getByRole('button', { name: 'Discard draft' }).click();
+      await page.getByText('Discard your answers?', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Keep', exact: true }).click();
+      await page.getByRole('heading', { name: surveyTitle(SURVEY_DISPLAY_QUESTIONS[0]) }).waitFor();
+    }
+    await page.getByRole('button', { name: 'Next question' }).click();
+    await page.getByText('Answer required', { exact: true }).first().waitFor();
+    await page.getByRole('alert').getByText('This answer is required.').first().waitFor();
     const layout = await page.evaluate(() => {
       const dock = document.querySelector('.evs-actions');
       const button = document.querySelector('.evs-actions .evs-primary');
@@ -136,6 +154,7 @@ try {
       return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, referenceId: 'EV-2026-123456789A' }) });
     });
     await page.getByRole('button', { name: 'Send responses' }).click();
+    await page.getByText('Response recorded', { exact: true }).first().waitFor();
     await page.getByText('EV-2026-123456789A').waitFor();
     assert.equal(submissions.length, 1);
     assert.equal(submissions[0].consent, true);

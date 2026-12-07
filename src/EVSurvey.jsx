@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Toaster, toast } from 'sonner';
 import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle, FiChevronRight, FiClock, FiInfo, FiLock, FiRotateCcw, FiShield } from 'react-icons/fi';
 import { SURVEY_QUESTIONS, SURVEY_VERSION, validateSurveyAnswers } from '../shared/ev-survey.mjs';
 import './EVSurvey.css';
@@ -7,6 +8,7 @@ import EVSurveyTrust from './EVSurveyTrust.jsx';
 import { surveyChoiceLabel, surveyTitle } from './ev-survey-copy.mjs';
 import { SURVEY_DISPLAY_QUESTIONS, SURVEY_ORDER_VERSION, stepFromSavedDraft, nextSurveyStep, previousSurveyStep } from './ev-survey-journey.mjs';
 import './EVSurveyLean.css';
+import './EVSurveySonner.css';
 
 const STORAGE_KEY = 'vm-ev-owner-interview-v2';
 const EXPIRY = 7 * 24 * 60 * 60 * 1000;
@@ -113,11 +115,19 @@ export default function EVSurvey() {
     catch { /* A working form does not require local storage. */ }
   }, [draft, complete]);
 
-  const patch = (change) => { setError(''); setDraft(previous => ({ ...previous, ...change })); };
+  const patch = (change) => {
+    setError('');
+    toast.dismiss('ev-survey-validation');
+    setDraft(previous => ({ ...previous, ...change }));
+  };
   const answer = (value) => patch({ answers: { ...draft.answers, [current.id]: value, ...(current.id === 'follow_up_permission' && value === 'No, do not contact me' ? { participant_phone: '' } : {}) } });
   const next = () => {
     const state = validateSurveyAnswers({ [current.id]: draft.answers[current.id], ...(current.id === 'participant_phone' ? { follow_up_permission: draft.answers.follow_up_permission } : {}) });
-    if (state.errors[current.id]) { setError(state.errors[current.id]); return; }
+    if (state.errors[current.id]) {
+      setError(state.errors[current.id]);
+      toast.error('Answer required', { id: 'ev-survey-validation', description: state.errors[current.id] });
+      return;
+    }
     document.activeElement?.blur?.();
     patch({ step: nextSurveyStep(index, draft.answers) });
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -129,10 +139,16 @@ export default function EVSurvey() {
       const first = SURVEY_DISPLAY_QUESTIONS.findIndex(q => checked.errors[q.id]);
       patch({ step: first < 0 ? 0 : first });
       setError('Please complete this required answer.');
+      toast.error('Check your answers', { id: 'ev-survey-validation', description: 'Complete the required response before sending.' });
       return;
     }
-    if (!draft.consent) { setError('Participant consent is required.'); return; }
+    if (!draft.consent) {
+      setError('Participant consent is required.');
+      toast.warning('Consent required', { id: 'ev-survey-validation', description: 'Please agree before submitting.' });
+      return;
+    }
     setBusy(true); setError('');
+    toast.loading('Sending your responses…', { id: 'ev-survey-submit', duration: Infinity });
     try {
       const response = await fetch('/api/ev-survey', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -142,18 +158,42 @@ export default function EVSurvey() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.message || 'Could not submit this interview.');
       setComplete(result.referenceId);
+      toast.success('Response recorded', { id: 'ev-survey-submit', description: 'Saved privately. Thank you.' });
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* No-op */ }
-    } catch (submitError) { setError(submitError.message || 'Submission unavailable. Your answers are still on this device.'); }
+    } catch (submitError) {
+      const message = submitError.message || 'Submission unavailable. Your answers are still on this device.';
+      setError(message);
+      toast.error('Could not send responses', { id: 'ev-survey-submit', description: 'Your answers are saved on this device. Please retry.' });
+    }
     finally { setBusy(false); }
   };
   const reset = () => { setComplete(''); setError(''); setHoneypot(''); setDraft(freshDraft()); };
-  const discardDraft = () => { if (window.confirm('Discard all answers from this device?')) reset(); };
+  const discardDraft = () => {
+    toast.warning('Discard your answers?', {
+      id: 'ev-survey-discard',
+      description: 'This clears your saved draft on this device.',
+      duration: 8000,
+      action: { label: 'Discard', onClick: () => { reset(); toast.success('Draft discarded'); } },
+      cancel: { label: 'Keep', onClick: () => toast.dismiss('ev-survey-discard') },
+    });
+  };
   const dismissTrust = () => {
     try { sessionStorage.setItem(TRUST_EXPLAINED_KEY, '1'); } catch { /* Keep the dialog optional if session storage is disabled. */ }
     setTrustOpen(false);
   };
 
   return <main className="evs-page" id="main-content">
+    <Toaster
+      className="evs-sonner"
+      theme="dark"
+      position="top-center"
+      offset={{ top: 'calc(var(--evs-frame-top, 84px) + 12px)' }}
+      mobileOffset={{ top: 'calc(var(--evs-frame-top, 72px) + 12px)' }}
+      visibleToasts={2}
+      duration={3800}
+      closeButton
+      toastOptions={{ className: 'evs-sonner-toast' }}
+    />
     <div className="evs-frame">
       <div className="evs-topline">
         <span>EV OWNER RESEARCH <span aria-hidden="true">/</span> INDIA</span>
@@ -200,7 +240,7 @@ export default function EVSurvey() {
               </label>
               {error && <p className="evs-error" role="alert">{error}</p>}
               <div className="evs-start-footer">
-                <button type="button" className="evs-primary" onClick={() => draft.consent ? patch({ step: 0 }) : setError('Please confirm the participant agrees before beginning.')}>Start survey <FiArrowRight/></button>
+                <button type="button" className="evs-primary" onClick={() => draft.consent ? patch({ step: 0 }) : (setError('Please confirm the participant agrees before beginning.'), toast.warning('Consent required', { id: 'ev-survey-validation', description: 'Tick the checkbox to begin.' }))}>Start survey <FiArrowRight/></button>
               </div>
             </section> : <section className="evs-interview">
               <div className="evs-progress-top">
