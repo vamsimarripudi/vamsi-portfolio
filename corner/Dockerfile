@@ -12,5 +12,6 @@ ENV DATA_DIR=/data
 ENV CORNER_BASE_PATH=/corner
 ENV SITE_URL=https://vamsimarripudi.me/corner
 EXPOSE 4141
-# Fix persistent volume ownership before dropping privileges.
-CMD ["sh", "-c", "chown node:node /data && exec su -s /bin/sh node -c 'node --no-warnings src/server.mjs'"]
+# Fix persistent volume ownership before dropping privileges. A snapshot pulled
+# into /data/restore-pending (host migration) is restored before the server starts.
+CMD ["sh", "-c", "chown node:node /data && exec su -s /bin/sh node -c 'node --no-warnings scripts/migrate-restore.mjs boot && exec node --no-warnings src/server.mjs'"]

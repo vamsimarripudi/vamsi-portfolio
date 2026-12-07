@@ -1,0 +1,62 @@
+name: Verify Corner Render image and client rendering
+on:
+  pull_request:
+    paths:
+      - 'render.yaml'
+      - 'corner/Dockerfile'
+      - 'corner/scripts/migrate-restore.mjs'
+      - 'corner/src/page-*.mjs'
+      - 'corner/src/client-shell.mjs'
+      - 'corner/src/runtime.mjs'
+      - 'corner/src/server.mjs'
+      - 'corner/public/client/**'
+      - '.github/workflows/verify-corner-render.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Blueprint parses and keeps the single-instance disk contract
+        run: |
+          python3 - <<'PY'
+          import yaml
+          spec = yaml.safe_load(open('render.yaml'))
+          svc = spec['services'][0]
+          assert svc['runtime'] == 'docker' and svc['dockerfilePath'] == './corner/Dockerfile'
+          assert svc['disk']['mountPath'] == '/data'
+          assert svc.get('numInstances', 1) == 1, 'SQLite on a disk must stay single-instance'
+          assert svc['healthCheckPath'] == '/corner/api/health'
+          for var in svc['envVars']:
+              assert 'value' not in var or var['key'] not in ('SESSION_SECRET','ADMIN_PASSWORD_HASH'), 'secrets must not be committed'
+          print('render.yaml ok')
+          PY
+      - name: Build the Corner image Render deploys (runs the Corner test suite)
+        run: docker build -f corner/Dockerfile -t corner-render:ci corner
+      - name: Start disposable container with client rendering on
+        run: |
+          docker run -d --rm --name corner-render-ci -p 127.0.0.1:44142:4141 \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" -e SITE_URL=http://127.0.0.1:44142/corner \
+            -e CORNER_CLIENT_RENDER=1 -e CORNER_BACKUP_ENABLED=0 corner-render:ci
+          for i in $(seq 1 35); do
+            if curl --fail --silent http://127.0.0.1:44142/corner/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs corner-render-ci
+          exit 1
+      - name: Client shell, server fallback, page API and browser modules
+        run: |
+          home=$(curl --fail --silent http://127.0.0.1:44142/corner/)
+          echo "$home" | grep -q 'id="corner-root"'
+          echo "$home" | grep -q 'src="/corner/client/boot.mjs"'
+          curl --fail --silent 'http://127.0.0.1:44142/corner/?ssr=1' | grep -q '<main'
+          curl --fail --silent http://127.0.0.1:44142/corner/api/v1/pages/home | grep -q '"page":"home"'
+          curl --fail --silent -o /dev/null http://127.0.0.1:44142/corner/client/boot.mjs
+          curl --fail --silent -o /dev/null http://127.0.0.1:44142/corner/client/src/page-views.mjs
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:44142/corner/client/src/server.mjs)" = "404"
+      - name: Stop container
+        if: always()
+        run: docker stop corner-render-ci || true

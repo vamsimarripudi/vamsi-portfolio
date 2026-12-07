@@ -2,6 +2,8 @@
 
 Canonical URL: https://vamsimarripudi.me/corner
 
+> Moving to Render: see [docs/RENDER_MIGRATION.md](docs/RENDER_MIGRATION.md) and the root `render.yaml`. Client-side rendering: [docs/CLIENT_RENDERING.md](docs/CLIENT_RENDERING.md).
+
 Standalone Node.js service, proxied at /corner from Vercel to a Railway service with a persistent volume at /data.
 
 ## Runtime

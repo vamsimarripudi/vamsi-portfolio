@@ -1,0 +1,121 @@
+# Render Blueprint for Vamsi's Corner (served at https://vamsimarripudi.me/corner
+# through the Vercel rewrite). Mirrors the Railway "corner-web" service: one
+# Docker web service with a persistent disk at /data.
+#
+# Corner keeps SQLite and media on that disk, so it must stay a single instance.
+# Render disks need a paid plan and do not allow more than one instance.
+#
+# Variables marked `sync: false` are asked for when the Blueprint is created:
+# copy each value from the Railway service. Never commit secret values here.
+# Migration steps: corner/docs/RENDER_MIGRATION.md
+services:
+  - type: web
+    name: corner-web
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./corner/Dockerfile
+    dockerContext: ./corner
+    healthCheckPath: /corner/api/health
+    numInstances: 1
+    # Deploy by hand until the cutover is verified; then turn auto-deploy on.
+    autoDeploy: false
+    disk:
+      name: corner-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      # Runtime (the Dockerfile sets the same defaults).
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /data
+      - key: CORNER_BASE_PATH
+        value: /corner
+      - key: SITE_URL
+        value: https://vamsimarripudi.me/corner
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DEMO_CONTENT
+        value: "0"
+      # Client-side rendering. Start with 0 (server-built pages, same as Railway);
+      # switch to 1 after the cutover is verified.
+      - key: CORNER_CLIENT_RENDER
+        value: "0"
+
+      # Owner sign-in and sessions: copy from Railway so existing sessions and
+      # signed visitor cookies keep working.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+      # Offsite backups (also the source for the data migration).
+      - key: CORNER_BACKUP_ENABLED
+        sync: false
+      - key: CORNER_BACKUP_S3_ENDPOINT
+        sync: false
+      - key: CORNER_BACKUP_S3_BUCKET
+        sync: false
+      - key: CORNER_BACKUP_S3_REGION
+        sync: false
+      - key: CORNER_BACKUP_S3_URL_STYLE
+        value: virtual-host
+      - key: CORNER_BACKUP_S3_ACCESS_KEY_ID
+        sync: false
+      - key: CORNER_BACKUP_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: CORNER_BACKUP_UTC_HOUR
+        value: "2"
+      - key: CORNER_BACKUP_UTC_MINUTE
+        value: "30"
+      - key: CORNER_BACKUP_RETENTION_DAYS
+        value: "30"
+
+      # Email, accounts and webhooks: copy from Railway.
+      - key: CORNER_AUTH_REGISTRATION_ENABLED
+        sync: false
+      - key: CORNER_AUTH_RESEND_API_KEY
+        sync: false
+      - key: CORNER_AUTH_FROM_EMAIL
+        sync: false
+      - key: CORNER_V3_RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: CORNER_V3_FOLLOW_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+
+      # Feature flags: copy the current Railway values ("0" or "1").
+      - key: CORNER_V3_SEARCH
+        sync: false
+      - key: CORNER_V3_GUESTBOOK
+        sync: false
+      - key: CORNER_V3_FOLLOW
+        sync: false
+      - key: CORNER_V3_READING
+        sync: false
+      - key: CORNER_V3_MEMORIES
+        sync: false
+      - key: CORNER_V3_WISHES
+        sync: false
+      - key: CORNER_V3_WISH_DELIVERY
+        sync: false
+      - key: CORNER_V3_INSIGHTS
+        sync: false
+      - key: CORNER_V3_LANGUAGES
+        sync: false
+      - key: CORNER_COMMAND_AI
+        sync: false
+      - key: CORNER_COMMUNICATIONS_ENABLED
+        sync: false
+      - key: CORNER_MEMBER_SHORT_PASSWORDS
+        sync: false
+      - key: CORNER_COMPANION_ENABLED
+        value: "0"
+      - key: CORNER_GRAVITY_ENABLED
+        value: "0"
