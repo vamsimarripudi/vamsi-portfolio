@@ -44,6 +44,7 @@ import { legalPage, isLegalPath } from './legal-ui.mjs';
 import { startOffsiteScheduler, backupFresh } from './offsite-backup.mjs';
 import { escapeHtml, samples, feedPage, detailPage, simplePage, adminPage, journalSeriesPage } from './ui.mjs';
 import {JournalSeries} from './journal-series.mjs';
+import {createPageData,resolvePageRoute} from './page-data.mjs';
 import {composerPreview} from './composer-preview.mjs';
 import {OwnerCommand} from './owner-command.mjs';
 import {CommandAgent} from './command-agent.mjs';
@@ -80,6 +81,9 @@ const storyBooks=createStoriesService({store,journalSeries,siteUrl:config.siteUr
 const storyStudio=createStoriesStudio({store,journalSeries,siteUrl:config.siteUrl,basePath:config.basePath,timezone:config.timezone});
 const staticRoot=path.join(ROOT,'public');
 const eventCursor=()=>store.one('SELECT COALESCE(MAX(seq),0) AS n FROM realtime_events').n;
+const pageData=createPageData({store,journalSeries,languages,social,memories,v3,insights,wishes,wishDelivery,demo:config.demo,samples,publicSnapshot,postMedia,eventCursor});
+// Same session and role checks as the matching /admin HTML studio routes.
+const pageAdminChecks={guestbook:'/api/admin/comments',memories:'/api/admin/settings',insights:'/api/admin/analytics/summary',languages:'/api/admin/settings',wishes:'/api/admin/posts'};
 const mimeTypes={'.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.ico':'image/x-icon','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.mp4':'video/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.mjs':'text/javascript; charset=utf-8'};
 const jsonType='application/json; charset=utf-8';
 const date=()=>new Date().toISOString();
@@ -210,8 +214,29 @@ const handleInsights=insightRoutes({insights,requireOwner,ok,limit});
 const handleLanguages=languageRoutes({languages,requireOwner,readJSON,ok,limit});
 const handleReading=readingRoutes({reading,store,readJSON,ok,limit,requireOwner,cookieHeader});
 const handleCommunications=communicationRoutes({center:communications,requireOwner,readJSON,ok,limit});
+function pageApi(req,res,pathName,url,method){
+  if(method!=='GET'&&method!=='HEAD')throw httpError(405,'Method not allowed','METHOD_NOT_ALLOWED');
+  const target=resolvePageRoute(pathName);
+  if(!target||target.invalid)throw httpError(404,'Page data not found','NOT_FOUND');
+  const q=url.searchParams;
+  if(target.admin){
+    const user=requireOwner(req,pageAdminChecks[target.name],'GET');
+    const data=target.admin==='insightsReport'?pageData.insightsReport(user,q.get('days')||7):pageData[target.admin](user);
+    return json(res,{data,meta:{page:'admin/'+target.name}},200,{'cache-control':'private, no-store, max-age=0',vary:'Cookie'});
+  }
+  let data;
+  switch(target.fn){
+    case 'post':data=pageData.post(target.slug,q.get('lang')||'en');break;
+    case 'search':data=pageData.search({q:q.get('q'),category:q.get('category'),year:q.get('year'),tag:q.get('tag'),offset:q.get('offset'),cursor:q.get('cursor')});break;
+    case 'archive':data=pageData.archive(q.get('year')||'',q.get('cursor')||'');break;
+    case 'timeline':data=pageData.timeline({year:q.get('year'),kind:q.get('kind'),cursor:q.get('cursor')});break;
+    default:data=target.slug===undefined?pageData[target.fn]():pageData[target.fn](target.slug);
+  }
+  return json(res,{data,meta:{page:target.fn}},200,{'cache-control':'public, max-age=0, must-revalidate',vary:'Cookie'});
+}
 async function api(req,res,pathName,url){
   const method=req.method||'GET';
+  if(pathName==='/api/pages'||pathName.startsWith('/api/pages/'))return pageApi(req,res,pathName,url,method);
   if(pathName==='/api/webhooks/resend'){
    if(method!=='POST')throw httpError(405,'Method not allowed.','METHOD_NOT_ALLOWED');
    // A signed callback can be tested while live subscriber delivery remains paused.
@@ -627,10 +652,10 @@ async function route(req,res){
     }
     if(pathname==='/archive'&&v3.enabled('SEARCH'))return page(res,archivePage(v3,url.searchParams.get('year')||'',url.searchParams.get('cursor')||''));
     if(pathname==='/search'&&v3.enabled('SEARCH'))return page(res,searchPage(v3,{q:url.searchParams.get('q')||'',category:url.searchParams.get('category')||'',year:url.searchParams.get('year')||'',tag:url.searchParams.get('tag')||'',offset:url.searchParams.get('offset')||0,cursor:url.searchParams.get('cursor')||''}));
-    if(/^\/series\/[a-z0-9-]+$/.test(pathname)){const record=journalSeries.published(pathname.slice(8));if(!record)throw httpError(404,'Series not found');return page(res,journalSeriesPage({series:record}));}
-    if(pathname==='/'){let f=publicSnapshot(),featured=store.getFeatured();if(!featured&&f.items.length)featured=f.items.find(p=>p.featured);return page(res,feedPage({posts:f.items.map(p=>journalSeries.decorate(p)),cursor:f.nextCursor,status:store.currentStatus(),featured,onThisDay:store.onThisDay(),eventCursor:eventCursor(),upcoming:store.upcoming(true),mediaByPost:Object.fromEntries(f.items.map(p=>[p.id,postMedia(p)])),demo:config.demo&&store.getFeed().items.length===0}))}
-    if(pathname.startsWith('/category/')){let category=CATEGORIES.find(v=>v.toLowerCase()===pathname.slice(10));if(!category||category==='Latest')throw httpError(404,'Page not found');let f=publicSnapshot(category);return page(res,feedPage({posts:f.items.map(p=>journalSeries.decorate(p)),cursor:f.nextCursor,active:category,featuredSeries:category==='Journal'?journalSeries.featured():null,status:store.currentStatus(),eventCursor:eventCursor(),mediaByPost:Object.fromEntries(f.items.map(p=>[p.id,postMedia(p)])),demo:config.demo&&store.getFeed({category}).items.length===0}))}
-    if(pathname.startsWith('/post/')){let slug=decodeURIComponent(pathname.slice(6));let post=store.getPost(slug);if(!post&&config.demo)post=samples().find(x=>x.slug===slug);if(!post)throw httpError(404,'Post not found');let posts=store.getFeed({limit:25}).items;if(config.demo&&!posts.length)posts=samples();let next=posts.find(x=>x.id!==post.id);const related=posts.filter(x=>x.id!==post.id).map(x=>({post:x,score:(x.category===post.category?5:0)+(x.type===post.type?3:0)+(x.tags||[]).filter(tag=>(post.tags||[]).includes(tag)).length*2})).sort((a,b)=>b.score-a.score||String(b.post.published_at).localeCompare(String(a.post.published_at))).slice(0,3).map(x=>x.post);const localized=languages.localize(post,url.searchParams.get('lang')||'en');return page(res,detailPage({post:localized.post,series:journalSeries.forPost(post.id),counts:post.demo?{}:store.getReactions(post.id),comments:post.demo?[]:social.approved(post.id),media:postMedia(post),next:journalSeries.forPost(post.id)?null:next,related,languages:localized.available,activeLanguage:localized.language}));}
+    if(/^\/series\/[a-z0-9-]+$/.test(pathname))return page(res,journalSeriesPage(pageData.series(pathname.slice(8))));
+    if(pathname==='/')return page(res,feedPage(pageData.home()));
+    if(pathname.startsWith('/category/'))return page(res,feedPage(pageData.category(pathname.slice(10))));
+    if(pathname.startsWith('/post/'))return page(res,detailPage(pageData.post(decodeURIComponent(pathname.slice(6)),url.searchParams.get('lang')||'en')));
     if(pathname==='/about')return page(res,simplePage({path:'/about',title:'About this space',lead:'A personal publication. Not a network, not a newsfeed.',body:'<p>Vamsi’s Corner is a place to collect moments, technical notes, updates, and good wishes over time.</p><p>Small cards invite you in. The longer stories stay just one tap away. New updates arrive quietly, without interrupting what you are reading.</p>',}));
     if(isLegalPath(pathname))return page(res,legalPage(pathname));
     if(pathname==='/now')return page(res,nowHistoryPage(memories,store.currentStatus()));
