@@ -1,12 +1,10 @@
 import crypto from 'node:crypto';
+import {CATEGORIES,REACTIONS,typeLabels,now,statuses} from './domain-shared.mjs';
+export {CATEGORIES,REACTIONS,typeLabels,now,statuses};
 export const TYPES=['wish','announcement','tech_note','journal','build','moment'];
-export const CATEGORIES=['Latest','Wishes','Builds','Notes','Journal','Moments'];
-export const REACTIONS=['❤️','👏','🔥','🎉'];
 export const STATES=['draft','scheduled','published','archived'];
-export const typeLabels={wish:'WISH',announcement:'ANNOUNCEMENT',tech_note:'TECH NOTE',journal:'JOURNAL',build:'BUILD',moment:'MOMENT'};
 export const typeCategories={wish:'Wishes',announcement:'Latest',tech_note:'Notes',journal:'Journal',build:'Builds',moment:'Moments'};
 export function uid(prefix='id'){return prefix+'_'+crypto.randomUUID();}
-export const now=()=>new Date().toISOString();
 export function slugify(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/[\s-]+/g,'-').slice(0,90)||'update'}
 export function pureText(input,max=20000){return String(input??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim().slice(0,max)}
 export function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
@@ -41,15 +39,6 @@ export function nextYearly(month,day,clock,tz,after){
     try{const candidate=zoneLocalToUtc(`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T${clock}`,tz);if(candidate>after)return candidate}catch{}
   }
   throw Error('Unable to schedule next recurrence');
-}
-export function statuses(post,nowDate=now()){
-  const tags=[];
-  if(post.featured)tags.push('FEATURED');
-  else if(post.pinned)tags.push('PINNED');
-  else if(post.milestone)tags.push('MILESTONE');
-  else if(post.published_at&&Date.parse(nowDate)-Date.parse(post.published_at)<7*86400000)tags.push('LATEST');
-  else if(post.published_at&&post.updated_at&&Date.parse(post.updated_at)-Date.parse(post.published_at)>86400000)tags.push('UPDATED');
-  return tags.slice(0,1);
 }
 export function sha(value){return crypto.createHash('sha256').update(String(value)).digest('hex')}
 export function secureEqual(a,b){const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y)}

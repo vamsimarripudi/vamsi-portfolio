@@ -45,6 +45,9 @@ import { startOffsiteScheduler, backupFresh } from './offsite-backup.mjs';
 import { escapeHtml, samples, feedPage, detailPage, simplePage, adminPage, journalSeriesPage } from './ui.mjs';
 import {JournalSeries} from './journal-series.mjs';
 import {createPageData,resolvePageRoute} from './page-data.mjs';
+import {renderPageHtml,withBasePath,pageApiPath} from './page-views.mjs';
+import {toClientShell} from './client-shell.mjs';
+import {publicRuntime} from './runtime.mjs';
 import {composerPreview} from './composer-preview.mjs';
 import {OwnerCommand} from './owner-command.mjs';
 import {CommandAgent} from './command-agent.mjs';
@@ -124,7 +127,7 @@ async function readBody(req,max=110000){
   const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>max)throw httpError(413,'Request too large');chunks.push(chunk)}return Buffer.concat(chunks)
 }
 async function readJSON(req,max=110000){if(!(req.headers['content-type']||'').includes('application/json'))throw httpError(415,'Expected JSON');let data;try{data=JSON.parse((await readBody(req,max)).toString('utf8')||'{}')}catch{throw httpError(400,'Malformed JSON')}if(!data||typeof data!=='object'||Array.isArray(data))throw httpError(400,'Expected object');return data}
-function page(res,html,status=200,privatePage=false){if(config.basePath)html=html.replace(/(href|src|poster|action)=(["'])\/(?!\/|website-analytics\.js)/g,(_,attr,quote)=>`${attr}=${quote}${config.basePath}/`);end(res,status,html,{'content-type':'text/html; charset=utf-8','cache-control':privatePage?'private, no-store, max-age=0':'public, max-age=0, must-revalidate','vary':'Cookie','x-content-type-options':'nosniff'})}
+function page(res,html,status=200,privatePage=false,client=null){html=withBasePath(html,config.basePath);if(client)html=toClientShell(html,client);end(res,status,html,{'content-type':'text/html; charset=utf-8','cache-control':privatePage?'private, no-store, max-age=0':'public, max-age=0, must-revalidate','vary':'Cookie','x-content-type-options':'nosniff'})}
 function isBot(req){return /bot|crawler|spider|preview|curl/i.test(req.headers['user-agent']||'')}
 function safetyHeaders(res){
   res.setHeader('x-content-type-options','nosniff');res.setHeader('referrer-policy','strict-origin-when-cross-origin');res.setHeader('x-frame-options','DENY');
@@ -214,6 +217,27 @@ const handleInsights=insightRoutes({insights,requireOwner,ok,limit});
 const handleLanguages=languageRoutes({languages,requireOwner,readJSON,ok,limit});
 const handleReading=readingRoutes({reading,store,readJSON,ok,limit,requireOwner,cookieHeader});
 const handleCommunications=communicationRoutes({center:communications,requireOwner,readJSON,ok,limit});
+// Client rendering is opt-in (CORNER_CLIENT_RENDER=1). ?ssr=1 always returns the
+// server-built page, for visitors without JavaScript and as the browser fallback.
+const clientRender=(url)=>process.env.CORNER_CLIENT_RENDER==='1'&&url.searchParams.get('ssr')!=='1';
+function view(res,url,pathname,name,data,{actor=null,privatePage=false}={}){
+  const html=renderPageHtml(name,data,{actor});
+  if(!clientRender(url))return page(res,html,200,privatePage);
+  const fallback=new URL(url.href);fallback.searchParams.set('ssr','1');
+  return page(res,html,200,privatePage,{page:name,data,actor:actor?{role:actor.role}:null,
+    api:config.basePath+pageApiPath(pathname)+url.search,runtime:publicRuntime(),basePath:config.basePath,
+    fallbackUrl:config.basePath+pathname+fallback.search});
+}
+// Browser modules for the client renderer. Only these template files are served.
+const CLIENT_MODULES=new Set(['runtime','domain-shared','page-views','ui','studio-ui','journal-series-ui','v3-ui','v3-memories-ui','v3-insights-ui','v3-languages-ui','v3-wishes-ui']);
+function clientModule(req,res,pathname){
+  if(!['GET','HEAD'].includes(req.method))throw httpError(405,'Method not allowed');
+  if(pathname==='/client/boot.mjs')return staticFile(res,pathname);
+  const name=pathname.slice('/client/src/'.length).replace(/\.mjs$/,'');
+  if(!pathname.endsWith('.mjs')||!CLIENT_MODULES.has(name))throw httpError(404,'Not found');
+  const body=req.method==='HEAD'?'':fs.readFileSync(path.join(ROOT,'src',name+'.mjs'));
+  return end(res,200,body,{'content-type':'text/javascript; charset=utf-8','cache-control':'public,max-age=0,must-revalidate','x-content-type-options':'nosniff'});
+}
 function pageApi(req,res,pathName,url,method){
   if(method!=='GET'&&method!=='HEAD')throw httpError(405,'Method not allowed','METHOD_NOT_ALLOWED');
   const target=resolvePageRoute(pathName);
@@ -520,6 +544,7 @@ async function route(req,res){
     // raw-body HMAC verification using the Resend signing secret.
     if(pathname!=='/api/webhooks/resend')checkOrigin(req);
     if(pathname.startsWith('/api/'))return await api(req,res,pathname,url);
+    if(pathname==='/client/boot.mjs'||pathname.startsWith('/client/src/'))return clientModule(req,res,pathname);
     if(pathname==='/robots.txt')return end(res,200,`User-agent: *\nDisallow: ${config.basePath}/admin\nDisallow: ${config.basePath}/api/admin/\nSitemap: ${config.siteUrl}/sitemap.xml\n`,{'content-type':'text/plain; charset=utf-8'});
     if(pathname==='/sitemap.xml')return end(res,200,sitemap(),{'content-type':'application/xml; charset=utf-8'});
     if(pathname==='/rss.xml'||pathname==='/atom.xml'){
@@ -597,7 +622,7 @@ async function route(req,res){
     }
     if(pathname==='/admin/v3/guestbook'&&v3.enabled('GUESTBOOK')){
       const moderator=requireOwner(req,'/api/admin/comments','GET');
-      return page(res,guestbookModerationPage(v3,moderator),200,true);
+      return view(res,url,pathname,'admin/guestbook',pageData.guestbookQueue(moderator),{actor:moderator,privatePage:true});
     }
     if(pathname==='/admin/v3/memories'&&memories.enabled()){
       let user;
@@ -608,19 +633,19 @@ async function route(req,res){
         if(error?.status===401)return page(res,adminRouteState(null),401,true);
         throw error;
       }
-      return page(res,memoriesStudioPage(memories,user),200,true);
+      return view(res,url,pathname,'admin/memories',pageData.memoriesStudio(user),{actor:user,privatePage:true});
     }
     if(pathname==='/admin/v3/insights'&&insights.enabled()){
       let actor;
       try{actor=requireOwner(req,'/api/admin/analytics/summary','GET')}
       catch(error){if(error?.status===401)return page(res,adminRouteState(null),401,true);throw error}
-      return page(res,insightsPage(insights,actor,{days:url.searchParams.get('days')||7}),200,true);
+      return view(res,url,pathname,'admin/insights',pageData.insightsReport(actor,url.searchParams.get('days')||7),{actor,privatePage:true});
     }
     if(pathname==='/admin/v3/languages'&&languages.enabled()){
       let actor;
       try{actor=requireOwner(req,'/api/admin/settings','GET')}
       catch(error){if(error?.status===401)return page(res,adminRouteState(null),401,true);throw error}
-      return page(res,languageStudioPage(languages,actor),200,true);
+      return view(res,url,pathname,'admin/languages',pageData.languageStudio(actor),{actor,privatePage:true});
     }
     if(pathname==='/admin/communications'){
       let actor;
@@ -633,15 +658,14 @@ async function route(req,res){
       let actor;
       try{actor=requireOwner(req,'/api/admin/posts','GET')}
       catch(error){if(error?.status===401)return page(res,adminRouteState(null),401,true);throw error}
-      wishes.requireOwner(actor);
-      return page(res,wishesStudioPage(wishes,actor,wishDelivery),200,true);
+      return view(res,url,pathname,'admin/wishes',pageData.wishesStudio(actor),{actor,privatePage:true});
     }
-    if(pathname==='/timeline'&&memories.enabled())return page(res,timelinePage(memories,{year:url.searchParams.get('year')||'',kind:url.searchParams.get('kind')||'',cursor:url.searchParams.get('cursor')||''}));
-    if(pathname==='/moments'&&memories.enabled())return page(res,albumsPage(memories));
-    if(pathname.startsWith('/moments/')&&memories.enabled())return page(res,albumPage(memories,decodeURIComponent(pathname.slice(9))));
-    if(pathname==='/collections'&&memories.enabled())return page(res,collectionsPage(memories));
-    if(pathname.startsWith('/collections/')&&memories.enabled())return page(res,collectionPage(memories,decodeURIComponent(pathname.slice(13))));
-    if(pathname==='/guestbook'&&v3.enabled('GUESTBOOK'))return page(res,guestbookPage(v3));
+    if(pathname==='/timeline'&&memories.enabled())return view(res,url,pathname,'timeline',pageData.timeline({year:url.searchParams.get('year'),kind:url.searchParams.get('kind'),cursor:url.searchParams.get('cursor')}));
+    if(pathname==='/moments'&&memories.enabled())return view(res,url,pathname,'albums',pageData.albums());
+    if(pathname.startsWith('/moments/')&&memories.enabled())return view(res,url,pathname,'album',pageData.album(decodeURIComponent(pathname.slice(9))));
+    if(pathname==='/collections'&&memories.enabled())return view(res,url,pathname,'collections',pageData.collections());
+    if(pathname.startsWith('/collections/')&&memories.enabled())return view(res,url,pathname,'collection',pageData.collection(decodeURIComponent(pathname.slice(13))));
+    if(pathname==='/guestbook'&&v3.enabled('GUESTBOOK'))return view(res,url,pathname,'guestbook',pageData.guestbook());
     if(pathname==='/follow'&&v3.enabled('FOLLOW'))return page(res,followPage());
     if(pathname==='/follow/confirm'&&v3.enabled('FOLLOW'))return page(res,followConfirmPage());
     if(pathname==='/follow/unsubscribe'&&v3.enabled('FOLLOW'))return page(res,unsubscribePage());
@@ -650,15 +674,15 @@ async function route(req,res){
       if(!html)throw httpError(404,'Story not found.','NOT_FOUND');
       return page(res,html);
     }
-    if(pathname==='/archive'&&v3.enabled('SEARCH'))return page(res,archivePage(v3,url.searchParams.get('year')||'',url.searchParams.get('cursor')||''));
-    if(pathname==='/search'&&v3.enabled('SEARCH'))return page(res,searchPage(v3,{q:url.searchParams.get('q')||'',category:url.searchParams.get('category')||'',year:url.searchParams.get('year')||'',tag:url.searchParams.get('tag')||'',offset:url.searchParams.get('offset')||0,cursor:url.searchParams.get('cursor')||''}));
-    if(/^\/series\/[a-z0-9-]+$/.test(pathname))return page(res,journalSeriesPage(pageData.series(pathname.slice(8))));
-    if(pathname==='/')return page(res,feedPage(pageData.home()));
-    if(pathname.startsWith('/category/'))return page(res,feedPage(pageData.category(pathname.slice(10))));
-    if(pathname.startsWith('/post/'))return page(res,detailPage(pageData.post(decodeURIComponent(pathname.slice(6)),url.searchParams.get('lang')||'en')));
+    if(pathname==='/archive'&&v3.enabled('SEARCH'))return view(res,url,pathname,'archive',pageData.archive(url.searchParams.get('year')||'',url.searchParams.get('cursor')||''));
+    if(pathname==='/search'&&v3.enabled('SEARCH'))return view(res,url,pathname,'search',pageData.search({q:url.searchParams.get('q'),category:url.searchParams.get('category'),year:url.searchParams.get('year'),tag:url.searchParams.get('tag'),offset:url.searchParams.get('offset'),cursor:url.searchParams.get('cursor')}));
+    if(/^\/series\/[a-z0-9-]+$/.test(pathname))return view(res,url,pathname,'series',pageData.series(pathname.slice(8)));
+    if(pathname==='/')return view(res,url,pathname,'home',pageData.home());
+    if(pathname.startsWith('/category/'))return view(res,url,pathname,'category',pageData.category(pathname.slice(10)));
+    if(pathname.startsWith('/post/'))return view(res,url,pathname,'post',pageData.post(decodeURIComponent(pathname.slice(6)),url.searchParams.get('lang')||'en'));
     if(pathname==='/about')return page(res,simplePage({path:'/about',title:'About this space',lead:'A personal publication. Not a network, not a newsfeed.',body:'<p>Vamsi’s Corner is a place to collect moments, technical notes, updates, and good wishes over time.</p><p>Small cards invite you in. The longer stories stay just one tap away. New updates arrive quietly, without interrupting what you are reading.</p>',}));
     if(isLegalPath(pathname))return page(res,legalPage(pathname));
-    if(pathname==='/now')return page(res,nowHistoryPage(memories,store.currentStatus()));
+    if(pathname==='/now')return view(res,url,pathname,'now',pageData.now());
     throw httpError(404,'Page not found','NOT_FOUND');
   }catch(err){
     const status=err?.status||500;

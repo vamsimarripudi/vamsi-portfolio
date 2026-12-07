@@ -1,7 +1,8 @@
 // Page data for Corner. Each function returns the plain data a page needs, so the
 // same values can feed the server HTML templates and the JSON page API used by a
 // client-side renderer. Access checks stay with the caller (server.mjs).
-import { CATEGORIES, httpError } from './domain.mjs';
+import { CATEGORIES } from './domain-shared.mjs';
+import { httpError } from './domain.mjs';
 
 export function createPageData({store,journalSeries,languages,social,memories,v3,insights,wishes,wishDelivery,demo=false,samples,publicSnapshot,postMedia,eventCursor}){
   const mediaFor=(posts)=>Object.fromEntries(posts.map(p=>[p.id,postMedia(p)]));
@@ -74,8 +75,8 @@ export function createPageData({store,journalSeries,languages,social,memories,v3
     memories.owner(user);
     return {
       milestones:memories.adminMilestones(user),albums:memories.adminAlbums(user),collections:memories.adminCollections(user),
-      publishedPosts:store.all("SELECT id,title FROM posts WHERE state='published' ORDER BY published_at DESC LIMIT 120"),
-      publishedImages:store.all("SELECT m.id,m.alt_text,p.title FROM media m JOIN posts p ON p.id=m.owner_id WHERE m.owner_type='post' AND p.state='published' AND m.mime_type LIKE 'image/%' ORDER BY m.created_at DESC LIMIT 120"),
+      publishedPosts:memories.publishedPostOptions(user),
+      publishedImages:memories.publishedImageOptions(user),
       nowHistory:memories.adminNowHistory(user),
     };
   }

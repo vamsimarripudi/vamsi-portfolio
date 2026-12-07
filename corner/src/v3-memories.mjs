@@ -55,6 +55,9 @@ export class V3Memories{
   const years=this.store.all("SELECT substr(m.occurred_on,1,4) year,count(*) total FROM v3_milestones m LEFT JOIN posts p ON p.id=m.post_id WHERE m.state='published' AND (m.post_id IS NULL OR p.state='published') AND (?='' OR m.kind=?) GROUP BY year ORDER BY year DESC LIMIT 40",k,k);
   return {items,years,nextCursor};
  }
+ // Published stories and images the owner can attach in the Memories Studio forms.
+ publishedPostOptions(user){this.owner(user);return this.store.all("SELECT id,title FROM posts WHERE state='published' ORDER BY published_at DESC LIMIT 120")}
+ publishedImageOptions(user){this.owner(user);return this.store.all("SELECT m.id,m.alt_text,p.title FROM media m JOIN posts p ON p.id=m.owner_id WHERE m.owner_type='post' AND p.state='published' AND m.mime_type LIKE 'image/%' ORDER BY m.created_at DESC LIMIT 120")}
  adminMilestones(user){this.owner(user);return this.store.all('SELECT * FROM v3_milestones ORDER BY occurred_on DESC,created_at DESC LIMIT 200')}
  milestone(user,data={},id=''){
   this.owner(user);
