@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
 import { SURVEY_QUESTIONS } from '../shared/ev-survey.mjs';
+import { SURVEY_DISPLAY_QUESTIONS } from '../src/ev-survey-journey.mjs';
 import { surveyTitle } from '../src/ev-survey-copy.mjs';
 
 const browser = await chromium.launch({ headless: true });
@@ -50,21 +51,24 @@ try {
     await page.getByRole('alert').getByText('Please confirm').waitFor();
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Start survey' }).click();
-    await page.getByRole('heading', { name: surveyTitle(SURVEY_QUESTIONS[0]) }).waitFor();
+    await page.getByRole('heading', { name: surveyTitle(SURVEY_DISPLAY_QUESTIONS[0]) }).waitFor();
     const layout = await page.evaluate(() => {
       const dock = document.querySelector('.evs-actions');
       const button = document.querySelector('.evs-actions .evs-primary');
       const choice = document.querySelector('.evs-choice');
       const field = document.querySelector('.evs-textfield');
       const control = choice || field;
-      const stage = document.querySelector('.evs-mobile-stage');
+      const intro = document.querySelector('.evs-intro');
+      const workspace = document.querySelector('.evs-workspace');
       return {
         width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth,
         dock: getComputedStyle(dock).position, dockRect: dock.getBoundingClientRect().toJSON(),
         buttonHeight: button.getBoundingClientRect().height,
         controlHeight: control?.getBoundingClientRect().height ?? 0,
         controlFont: control ? parseFloat(getComputedStyle(control).fontSize) : 0,
-        stageDisplay: getComputedStyle(stage).display,
+        introWidth: intro.getBoundingClientRect().width,
+        workspaceWidth: workspace.getBoundingClientRect().width,
+        progressLabels: document.querySelectorAll('.evs-progress-top span').length,
         viewportHeight: window.innerHeight,
         workspaceRect: document.querySelector('.evs-workspace').getBoundingClientRect().toJSON(),
       };
@@ -79,13 +83,17 @@ try {
     }
     if (phone) {
       assert.equal(layout.dock, 'fixed', profile.name + ' next action should remain visible');
-      assert.equal(layout.stageDisplay, 'flex', profile.name + ' compact stage indicator should show');
+      assert.equal(layout.progressLabels, 2, profile.name + ' should have just one compact progress header');
       assert.ok(layout.dockRect.left >= -1 && layout.dockRect.right <= layout.width + 1, profile.name + ' action dock fits viewport');
       assert.ok(layout.controlHeight >= 54 && layout.controlFont >= 16, profile.name + ' controls are readable and touch sized');
-    } else assert.equal(layout.stageDisplay, 'none', 'desktop/tablet uses full stage navigation');
+    } else {
+      assert.equal(layout.progressLabels, 2, 'single progress header is used on desktop/tablet');
+      if (layout.width > 980) assert.ok(layout.workspaceWidth >= layout.introWidth * 2.6, 'question panel is the dominant desktop region');
+    }
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-question.png', fullPage: true });
 
-    for (const [index, question] of SURVEY_QUESTIONS.entries()) {
+    const sequence = SURVEY_DISPLAY_QUESTIONS.filter(question => !(phone && question.id === 'participant_phone'));
+    for (const [index, question] of sequence.entries()) {
       await page.getByRole('heading', { name: surveyTitle(question) }).waitFor();
       if (question.type === 'single' || question.type === 'multi') {
         if (phone) {
@@ -93,9 +101,6 @@ try {
           assert.ok(size.height >= 60 && size.fontSize >= 16, profile.name + ' choice touch target and font size: ' + question.id);
         }
         await page.getByRole('button', { name: question.id === 'follow_up_permission' && phone ? question.options[1] : question.options[0], exact: true }).click();
-      } else if (question.id === 'participant_phone' && phone) {
-        await page.getByText('No contact requested. Skip this step.').waitFor();
-        assert.equal(await page.locator('#evs-participant_phone').count(), 0);
       } else {
         const input = page.locator('#evs-' + question.id);
         await input.fill(question.id === 'city' ? 'Hyderabad' : question.id === 'ev_model' ? 'Tata Nexon EV' : question.id === 'participant_phone' ? '9876543210' : 'Sample interview answer for testing the form.');
@@ -116,10 +121,14 @@ try {
       if (question.id === 'ev_model' && profile.name === 'mobile-small') {
         await page.locator('#evs-ev_model').press('Enter');
       } else {
-        await page.getByRole('button', { name: index === SURVEY_QUESTIONS.length - 1 ? 'Review answers' : 'Next question' }).click();
+        await page.getByRole('button', { name: index === sequence.length - 1 ? 'Review answers' : 'Next question' }).click();
       }
     }
     await page.getByRole('heading', { name: 'Check your answers.' }).waitFor();
+    if (phone) assert.equal(await page.locator('#evs-participant_phone').count(), 0, 'phone input must be skipped after opting out');
+    // Vehicle questions come first; optional contact details are moved to the end.
+    assert.equal(sequence[0].id, 'ev_model');
+    assert.equal(sequence.at(-1).id, phone ? 'follow_up_permission' : 'participant_phone');
     await page.screenshot({ path: '/tmp/track-ev-survey-'+profile.name+'-review.png', fullPage: true });
     const submissions = [];
     await page.route('**/api/ev-survey', route => {

@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle, FiChevronRight, FiClock, FiInfo, FiLock, FiMessageCircle, FiRotateCcw, FiShield, FiTool, FiUser, FiWifiOff, FiZap } from 'react-icons/fi';
-import { SURVEY_QUESTIONS, SURVEY_SECTIONS, SURVEY_VERSION, validateSurveyAnswers } from '../shared/ev-survey.mjs';
+import { FiArrowLeft, FiArrowRight, FiCheck, FiCheckCircle, FiChevronRight, FiClock, FiInfo, FiLock, FiRotateCcw, FiShield } from 'react-icons/fi';
+import { SURVEY_QUESTIONS, SURVEY_VERSION, validateSurveyAnswers } from '../shared/ev-survey.mjs';
 import './EVSurvey.css';
 import EVSurveyTrust from './EVSurveyTrust.jsx';
 import { surveyChoiceLabel, surveyTitle } from './ev-survey-copy.mjs';
+import { SURVEY_DISPLAY_QUESTIONS, SURVEY_ORDER_VERSION, stepFromSavedDraft, nextSurveyStep, previousSurveyStep } from './ev-survey-journey.mjs';
+import './EVSurveyLean.css';
 
 const STORAGE_KEY = 'vm-ev-owner-interview-v2';
 const EXPIRY = 7 * 24 * 60 * 60 * 1000;
@@ -12,12 +14,6 @@ const TRUST_EXPLAINED_KEY = 'vm-ev-survey-trust-explained-v1';
 function trustExplainedThisSession() {
   try { return sessionStorage.getItem(TRUST_EXPLAINED_KEY) === '1'; } catch { return false; }
 }
-const PHASES = [
-  { label: 'You', icon: <FiUser aria-hidden="true"/> },
-  { label: 'Your EV', icon: <FiZap aria-hidden="true"/> },
-  { label: 'Experience', icon: <FiMessageCircle aria-hidden="true"/> },
-  { label: 'Feedback', icon: <FiCheck aria-hidden="true"/> },
-];
 const freshDraft = () => ({ step: -1, answers: {}, consent: false, submissionId: crypto.randomUUID() });
 
 function loadDraft() {
@@ -26,29 +22,13 @@ function loadDraft() {
     if (saved && saved.version === SURVEY_VERSION && Date.now() - saved.savedAt < EXPIRY &&
       Number.isInteger(saved.step) && saved.step >= -1 && saved.step <= SURVEY_QUESTIONS.length &&
       typeof saved.answers === 'object' && saved.answers && typeof saved.submissionId === 'string') {
-      return { step: saved.step, answers: saved.answers, consent: saved.consent === true, submissionId: saved.submissionId };
+      return { step: stepFromSavedDraft(saved), answers: saved.answers, consent: saved.consent === true, submissionId: saved.submissionId };
     }
   } catch { /* Unavailable browser storage is not a blocker. */ }
   return freshDraft();
 }
 
 function valueLabel(value) { return Array.isArray(value) ? value.join(', ') : (value || 'Skipped'); }
-function phaseForSection(section) {
-  if (section === 'Basic details') return 0;
-  if (section === 'Your EV') return 1;
-  if (['Real experiences', 'Service & expense', 'Current solutions'].includes(section)) return 2;
-  return 3;
-}
-
-function PhaseStepper({ active }) {
-  return <nav className="evs-phase-stepper" aria-label="Interview phases">
-    {PHASES.map((phase, index) => <div key={phase.label} aria-current={index === active ? 'step' : undefined} className={'evs-phase-item' + (index === active ? ' is-active' : '') + (index < active ? ' is-complete' : '')}>
-      <span className="evs-phase-number">{index < active ? <FiCheck aria-hidden="true"/> : phase.icon}</span>
-      <span className="evs-phase-label">{phase.label}</span>
-    </div>)}
-  </nav>;
-}
-
 function Option({ selected, children, onClick, label, multiple = false }) {
   return <button type="button" className={'evs-choice' + (selected ? ' is-selected' : '')} aria-label={label} aria-pressed={selected} onClick={onClick}>
     <span className={'evs-choice-mark' + (multiple ? ' evs-square' : '')}>{selected && <FiCheck aria-hidden="true"/>}</span>
@@ -100,12 +80,10 @@ export default function EVSurvey() {
   const [complete, setComplete] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const index = draft.step;
-  const current = SURVEY_QUESTIONS[index];
-  const review = index === SURVEY_QUESTIONS.length;
+  const current = SURVEY_DISPLAY_QUESTIONS[index];
+  const review = index === SURVEY_DISPLAY_QUESTIONS.length;
   const started = index >= 0;
-  const progress = Math.round(Math.min(Math.max(index, 0), SURVEY_QUESTIONS.length) / SURVEY_QUESTIONS.length * 100);
-  const sectionIndex = current ? SURVEY_SECTIONS.indexOf(current.section) : SURVEY_SECTIONS.length - 1;
-  const phaseIndex = current ? phaseForSection(current.section) : (review || complete ? PHASES.length - 1 : 0);
+  const progress = Math.round(Math.min(Math.max(index, 0), SURVEY_DISPLAY_QUESTIONS.length) / SURVEY_DISPLAY_QUESTIONS.length * 100);
 
   useEffect(() => {
     const body = document.body;
@@ -131,7 +109,7 @@ export default function EVSurvey() {
   useEffect(() => { if (started && !complete) headingRef.current?.focus({ preventScroll: true }); }, [index, started, complete]);
   useEffect(() => {
     if (complete) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, version: SURVEY_VERSION, savedAt: Date.now() })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, version: SURVEY_VERSION, orderVersion: SURVEY_ORDER_VERSION, savedAt: Date.now() })); }
     catch { /* A working form does not require local storage. */ }
   }, [draft, complete]);
 
@@ -141,14 +119,14 @@ export default function EVSurvey() {
     const state = validateSurveyAnswers({ [current.id]: draft.answers[current.id], ...(current.id === 'participant_phone' ? { follow_up_permission: draft.answers.follow_up_permission } : {}) });
     if (state.errors[current.id]) { setError(state.errors[current.id]); return; }
     document.activeElement?.blur?.();
-    patch({ step: index + 1 });
+    patch({ step: nextSurveyStep(index, draft.answers) });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
-  const back = () => { document.activeElement?.blur?.(); patch({ step: Math.max(-1, index - 1) }); window.scrollTo({ top: 0, behavior: 'auto' }); };
+  const back = () => { document.activeElement?.blur?.(); patch({ step: previousSurveyStep(index, draft.answers) }); window.scrollTo({ top: 0, behavior: 'auto' }); };
   const submit = async () => {
     const checked = validateSurveyAnswers(draft.answers);
     if (!checked.ok) {
-      const first = SURVEY_QUESTIONS.findIndex(q => checked.errors[q.id]);
+      const first = SURVEY_DISPLAY_QUESTIONS.findIndex(q => checked.errors[q.id]);
       patch({ step: first < 0 ? 0 : first });
       setError('Please complete this required answer.');
       return;
@@ -183,42 +161,25 @@ export default function EVSurvey() {
       </div>
 
       <div className="evs-shell">
-        <section className="evs-intro" aria-label="EV owner research introduction">
+        <section className="evs-intro" aria-label="About the EV owner study">
           <div className="evs-story-copy">
-            <p className="evs-kicker"><span className="evs-live-dot"/> REAL EXPERIENCES, REAL IMPROVEMENTS</p>
-            <h1>Your EV.<br/><em>Your experience.</em></h1>
-            <p className="evs-lede">Tell us what works — and what doesn't — with charging, servicing and everyday EV use.</p>
+            <p className="evs-kicker">INDEPENDENT RESEARCH</p>
+            <h1>Your EV.<br/><em>Your say.</em></h1>
+            <p className="evs-lede">Share what everyday EV ownership is really like.</p>
           </div>
-
-          <div className="evs-trust-grid" aria-label="Research principles">
-            <span><b><FiZap/></b><strong>Charging</strong></span>
-            <span><b><FiTool/></b><strong>Service</strong></span>
-            <span><b><FiShield/></b><strong>Privacy first</strong></span>
+          <div className="evs-intro-meta" aria-label="Survey details">
+            <span><FiClock aria-hidden="true"/> 15–25 min</span>
+            <span><FiShield aria-hidden="true"/> Private research</span>
           </div>
-
-          <div className="evs-intro-meta" aria-label="Interview overview">
-            <span><FiCheck aria-hidden="true"/><strong>{SURVEY_QUESTIONS.length}</strong> questions</span>
-            <span><FiClock aria-hidden="true"/><strong>15–25 min</strong> your pace</span>
-            <span><FiLock aria-hidden="true"/><strong>Private</strong> answers</span>
-          </div>
-
           <div className="evs-legal-links">
-            <Link to="/privacy">Privacy</Link><span aria-hidden="true">·</span>
+            <Link to="/privacy">Privacy</Link>
+            <span aria-hidden="true">·</span>
             <a href="mailto:connect@vamsimarripudi.me?subject=EV%20Survey%20Privacy%20Request">Contact</a>
             {!complete && started && <><span aria-hidden="true">·</span><button type="button" onClick={discardDraft}><FiRotateCcw/> Discard draft</button></>}
-          </div>
-
-          <div className="evs-car-art" aria-hidden="true">
-            <span className="evs-car-body"/>
-            <span className="evs-car-glass"/>
-            <span className="evs-car-light"/>
-            <span className="evs-charge-port"/>
-            <span className="evs-charge-cable"/>
           </div>
         </section>
 
         <section className="evs-workspace" aria-label="EV owner interview form">
-          <PhaseStepper active={phaseIndex}/>
           <div className={`evs-workspace-body${!started && !complete ? ' is-intro' : ''}`}>
             {complete ? <section className="evs-card evs-complete" aria-live="polite">
               <span className="evs-success-icon"><FiCheckCircle/></span>
@@ -229,20 +190,9 @@ export default function EVSurvey() {
               <button type="button" className="evs-primary" onClick={reset}>New response <FiArrowRight/></button>
               <p className="evs-footnote">Only the researcher can see your responses.</p>
             </section> : !started ? <section className="evs-start">
-              <div className="evs-panel-no">BEFORE YOU BEGIN</div>
-              <h2>Your voice matters.</h2>
-              <p className="evs-start-lede">Share what you've actually experienced. There are no right or wrong answers.</p>
-
-              <div className="evs-brief-grid">
-                <div><FiCheckCircle/><span><strong>Voluntary</strong></span></div>
-                <div><FiShield/><span><strong>Private</strong></span></div>
-                <div><FiClock/><span><strong>15–25 min</strong></span></div>
-              </div>
-
-              <div className="evs-start-note">
-                <strong><FiLock aria-hidden="true"/> No sensitive details</strong>
-                <p>No OTPs, Aadhaar, vehicle plates, bank details or full addresses. Research answers are retained up to 12 months.</p>
-              </div>
+              <div className="evs-panel-no">TAKE PART</div>
+              <h2>Your experience matters.</h2>
+              <p className="evs-start-lede">25 questions about your EV. No payments, OTPs or vehicle registration numbers.</p>
 
               <label className="evs-consent">
                 <input type="checkbox" checked={draft.consent} onChange={event => patch({ consent: event.target.checked })}/>
@@ -250,25 +200,24 @@ export default function EVSurvey() {
               </label>
               {error && <p className="evs-error" role="alert">{error}</p>}
               <div className="evs-start-footer">
-                <div className="evs-privacy"><FiShield aria-hidden="true"/> Private answers. No payment.</div>
                 <button type="button" className="evs-primary" onClick={() => draft.consent ? patch({ step: 0 }) : setError('Please confirm the participant agrees before beginning.')}>Start survey <FiArrowRight/></button>
               </div>
             </section> : <section className="evs-interview">
-              <div className="evs-progress-top"><span>QUESTION {review ? SURVEY_QUESTIONS.length : index + 1} / {SURVEY_QUESTIONS.length}</span><span>{progress}% COMPLETE</span></div>
-              <div className="evs-progress" role="progressbar" aria-label="Interview progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: progress + '%' }}/></div>
-              <div className="evs-mobile-stage" aria-live="polite"><span>STAGE {review ? SURVEY_SECTIONS.length : sectionIndex + 1} OF {SURVEY_SECTIONS.length}</span><strong>{review ? 'Review answers' : current.section}</strong></div>
-
+              <div className="evs-progress-top">
+                <span>{review ? 'READY TO SEND' : current.section.toUpperCase()}</span>
+                <span>{review ? 'REVIEW' : `${index + 1} / ${SURVEY_DISPLAY_QUESTIONS.length}`}</span>
+              </div>
+              <div className="evs-progress" role="progressbar" aria-label="Survey progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: progress + '%' }}/></div>
               {review ? <div className="evs-card evs-review">
                 <p className="evs-kicker">FINAL REVIEW</p>
                 <h1 tabIndex={-1} ref={headingRef}>Check your answers.</h1>
                 <p className="evs-subcopy">Edit anything before you send.</p>
-                <div className="evs-review-list">{SURVEY_QUESTIONS.map((question, pos) => <div className="evs-review-row" key={question.id}><div><span>{String(pos+1).padStart(2,'0')} / {question.section}</span><p>{question.title}</p><strong>{valueLabel(draft.answers[question.id])}</strong></div><button type="button" onClick={() => patch({ step: pos })} aria-label={'Edit answer to '+question.title}>Edit</button></div>)}</div>
+                <div className="evs-review-list">{SURVEY_DISPLAY_QUESTIONS.map((question, pos) => <div className="evs-review-row" key={question.id}><div><span>{String(pos+1).padStart(2,'0')} / {question.section}</span><p>{surveyTitle(question)}</p><strong>{valueLabel(draft.answers[question.id])}</strong></div><button type="button" onClick={() => patch({ step: pos })} aria-label={'Edit answer to '+question.title}>Edit</button></div>)}</div>
                 {error && <div className="evs-error" role="alert">{error}</div>}
                 <div className="evs-actions"><button className="evs-secondary" type="button" onClick={back}><FiArrowLeft/> Back</button><button className="evs-primary" type="button" onClick={submit} disabled={busy}>{busy ? 'Submitting securely…' : 'Send responses'} <FiCheck/></button></div>
               </div> : <div className="evs-card evs-question" key={current.id}>
                 <div className="evs-question-scroll">
                   <div className="evs-question-heading">
-                  <p className="evs-kicker">{current.section.toUpperCase()} <span>/</span> {String(index+1).padStart(2,'0')}</p>
                   <h1 tabIndex={-1} ref={headingRef}>{surveyTitle(current)}</h1>
                   {current.id === 'follow_up_permission' && <p className="evs-subcopy">One research follow-up only. No marketing.</p>}
                   {current.help && <details className="evs-help"><summary><FiInfo aria-hidden="true"/> More info</summary><p>{current.help}</p></details>}
@@ -280,10 +229,9 @@ export default function EVSurvey() {
                 </div>
                 {error && <div role="alert" className="evs-error">{error}</div>}
                 </div>
-                <div className="evs-actions"><button className="evs-secondary" type="button" onClick={back}><FiArrowLeft/> Back</button><span className="evs-auto-save">Saved on device</span><button type="button" className="evs-primary" onClick={next}>{index === SURVEY_QUESTIONS.length - 1 ? 'Review answers' : 'Next question'} <FiArrowRight/></button></div>
+                <div className="evs-actions"><button className="evs-secondary" type="button" onClick={back}><FiArrowLeft/> Back</button><span className="evs-auto-save">Saved on device</span><button type="button" className="evs-primary" onClick={next}>{index === SURVEY_DISPLAY_QUESTIONS.length - 1 || (current.id === 'follow_up_permission' && draft.answers.follow_up_permission === 'No, do not contact me') ? 'Review answers' : 'Next question'} <FiArrowRight/></button></div>
               </div>}
 
-              <div className="evs-under-card"><span><FiShield/> Private answers</span><span><FiWifiOff/> Draft stays on this device until sent</span></div>
             </section>}
           </div>
         </section>
