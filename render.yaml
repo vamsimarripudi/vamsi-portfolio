@@ -58,7 +58,7 @@ services:
       - key: CORNER_BACKUP_S3_REGION
         sync: false
       - key: CORNER_BACKUP_S3_URL_STYLE
-        value: virtual-host
+        sync: false
       - key: CORNER_BACKUP_S3_ACCESS_KEY_ID
         sync: false
       - key: CORNER_BACKUP_S3_SECRET_ACCESS_KEY
@@ -134,4 +134,11 @@ services:
       - key: CRON_SECRET
         sync: false
       - key: WEBSITE_ANALYTICS_SECRET
+        sync: false
+      # Copy if configured; blank optional integrations remain explicitly unavailable.
+      - key: GA4_PROPERTY_ID
+        sync: false
+      - key: GA4_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: CORNER_COMMAND_MODEL
         sync: false
