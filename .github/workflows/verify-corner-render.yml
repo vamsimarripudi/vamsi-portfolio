@@ -4,6 +4,8 @@ on:
     paths:
       - 'render.yaml'
       - 'corner/Dockerfile'
+      - 'Dockerfile.unified'
+      - 'corner/src/unified-*.mjs'
       - 'corner/scripts/migrate-restore.mjs'
       - 'corner/src/page-*.mjs'
       - 'corner/src/client-shell.mjs'
@@ -26,21 +28,26 @@ jobs:
           import yaml
           spec = yaml.safe_load(open('render.yaml'))
           svc = spec['services'][0]
-          assert svc['runtime'] == 'docker' and svc['dockerfilePath'] == './corner/Dockerfile'
+          assert svc['runtime'] == 'docker' and svc['dockerfilePath'] == './Dockerfile.unified'
+          assert svc['dockerContext'] == '.'
           assert svc['disk']['mountPath'] == '/data'
           assert svc.get('numInstances', 1) == 1, 'SQLite on a disk must stay single-instance'
           assert svc['healthCheckPath'] == '/corner/api/health'
+          env = {v['key']: v for v in svc['envVars']}
+          assert env['UNIFIED_PORTFOLIO_API']['value'] == '1'
+          for key in ('CORNER_BACKUP_ENABLED', 'UNIFIED_BACKEND_CUTOVER_VERIFIED', 'PORTFOLIO_DAILY_MAINTENANCE'):
+              assert env[key]['value'] == '0', 'migration gates remain off until verified'
           for var in svc['envVars']:
               assert 'value' not in var or var['key'] not in ('SESSION_SECRET','ADMIN_PASSWORD_HASH'), 'secrets must not be committed'
           print('render.yaml ok')
           PY
-      - name: Build the Corner image Render deploys (runs the Corner test suite)
-        run: docker build -f corner/Dockerfile -t corner-render:ci corner
+      - name: Build the unified image Render deploys
+        run: docker build -f Dockerfile.unified -t corner-render:ci .
       - name: Start disposable container with client rendering on
         run: |
           docker run -d --rm --name corner-render-ci -p 127.0.0.1:44142:4141 \
             -e SESSION_SECRET="$(openssl rand -hex 32)" -e SITE_URL=http://127.0.0.1:44142/corner \
-            -e CORNER_CLIENT_RENDER=1 -e CORNER_BACKUP_ENABLED=0 corner-render:ci
+            -e CORNER_CLIENT_RENDER=1 -e CORNER_BACKUP_ENABLED=0 -e UNIFIED_PORTFOLIO_API=1 corner-render:ci
           for i in $(seq 1 35); do
             if curl --fail --silent http://127.0.0.1:44142/corner/api/health >/dev/null; then exit 0; fi
             sleep 2
