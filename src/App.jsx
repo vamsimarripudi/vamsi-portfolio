@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import SiteMeasurement from './SiteMeasurement.jsx';
 import CinematicHome from './components/CinematicHome.jsx';
 import ConversationStudio from './components/ConversationStudio.jsx';
@@ -10,7 +11,7 @@ import PortfolioDiwali from './components/PortfolioDiwali.jsx';
 import LegalCenter from './LegalCenter.jsx';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { FiArrowRight as ArrowRight, FiArrowUpRight as ArrowUpRight, FiCheck as Check, FiCopy as Copy, FiGithub as Github, FiInstagram as Instagram, FiLinkedin as Linkedin, FiMail as Mail, FiMessageCircle as MessageCircle, FiHome as HomeIcon, FiBriefcase as Briefcase, FiLayers as Layers, FiUsers as Users, FiCode as Code, FiBookOpen as BookOpen, FiClock as Clock, FiFileText as FileText, FiTool as Tool, FiGrid as GridIcon, FiArrowUp as ArrowUp, FiMoon as Moon, FiSearch as Search, FiSun as Sun, FiX as X } from 'react-icons/fi';
+import { FiArrowRight as ArrowRight, FiArrowUpRight as ArrowUpRight, FiCheck as Check, FiCopy as Copy, FiGithub as Github, FiInstagram as Instagram, FiLinkedin as Linkedin, FiMail as Mail, FiMessageCircle as MessageCircle, FiHome as HomeIcon, FiBriefcase as Briefcase, FiLayers as Layers, FiUsers as Users, FiCode as Code, FiBookOpen as BookOpen, FiClock as Clock, FiFileText as FileText, FiTool as Tool, FiGrid as GridIcon, FiArrowUp as ArrowUp, FiChevronUp as ChevronUp, FiShield as Shield, FiMoon as Moon, FiSearch as Search, FiSun as Sun, FiX as X } from 'react-icons/fi';
 import './App.css';
 import './PortfolioFour.css';
 import './PersonalPages.css';
@@ -344,16 +345,47 @@ function Cookies(){return <Page className="legal-page" label="Website informatio
   <LegalDocument kind="cookies" sections={cookieInformationSections} operator="Vamsi Marripudi" site="vamsimarripudi.me" footerTitle="Your privacy choices" footer={<p>Change optional website analytics in the <Link to="/#website-analytics-preferences">website preferences</Link>. The private owner reporting area is at <Link to="/track">/track</Link>. Read the <Link to="/privacy">Privacy Notice</Link> for the existing privacy terms.</p>}/>
 </Page>}
 function FAQ(){return <Page label="FAQ" title="A few useful answers, without the filler." metaTitle="FAQ" intro="Practical information about Vamsi Marripudi, this portfolio, and the public contact path."><section className="faq-list" aria-label="Frequently asked questions">{faqItems.map(([question,answer],index)=><details key={question} open={index===0}><summary>{question}</summary><p>{answer}</p></details>)}</section></Page>}
-function NotFound(){return <UtilityPage kind="not-found"/>}function Footer(){return <footer className="site-footer polished-footer" data-site-section="footer">
- <div className="footer-directory">
-  <div className="footer-identity"><Link to="/" className="footer-brand" aria-label="Vamsi Marripudi home"><img src="/vm-mark.svg" alt="" width="40" height="40"/><span>Vamsi Marripudi</span></Link><p className="footer-role">CTO · KRAVIA PRIVATE LIMITED</p><p>Product engineering, thoughtful systems and useful stories.</p><div className="footer-social" aria-label="Social profiles"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github/></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin/></a><a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram — @vamsi.compile"><Instagram/></a><a href={'mailto:'+profile.email} aria-label="Email"><Mail/></a></div></div>
-  <nav aria-label="Explore" className="footer-column"><strong>Explore</strong><Link to="/about">About</Link><Link to="/work">Work</Link><Link to="/engineering">Engineering</Link><Link to="/writing">Writing</Link><a href="/corner">Corner</a></nav>
-  <nav aria-label="KRAVIA links" className="footer-column"><strong>Company</strong><Link to="/kravia">KRAVIA</Link><Link to="/kravia#values">Corporate DNA</Link><Link to="/kravia#roadmap">Five-year vision</Link><Link to="/contact?channel=kravia">Business enquiries</Link></nav>
-  <nav aria-label="Resources and policies" className="footer-column"><strong>Resources</strong><Link to="/now">Now</Link><Link to="/resume">Résumé</Link><Link to="/uses">Uses</Link><Link to="/lab">Lab</Link><Link to="/faq">FAQ</Link><Link to="/legal">Legal center</Link></nav>
- </div>
- <div className="footer-bottom"><div><small>&copy; {new Date().getFullYear()} Vamsi Marripudi</small><p>Designed and engineered in public.</p></div><nav aria-label="Footer"><Link to="/privacy">Privacy</Link><Link to="/cookies">Cookies</Link><Link to="/terms">Terms</Link></nav><button type="button" className="footer-back-top" onClick={()=>window.scrollTo({top:0,behavior:readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})} aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true"/></button></div>
- <div className="site-preferences-slot" data-website-preferences/>
- </footer>}
+function NotFound(){return <UtilityPage kind="not-found"/>}function Footer(){
+ const {hash}=useLocation(),navigate=useNavigate(),[expanded,setExpanded]=useState(hash==='#website-analytics-preferences');
+ const directory=useRef(null),explore=useRef(null);
+ const collapse=()=>{setExpanded(false);explore.current?.focus({preventScroll:true})};
+ const toggle=()=>{if(expanded){collapse();return}setExpanded(true);requestAnimationFrame(()=>{const first=directory.current?.querySelector('.footer-links a');first?.focus({preventScroll:true});directory.current?.scrollIntoView({block:'nearest',behavior:'instant'})})};
+ useEffect(()=>{
+   if(!expanded||!directory.current||readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
+   const animation=gsap.fromTo(directory.current,{opacity:.55,y:5},{opacity:1,y:0,duration:.26,ease:'power2.out',clearProps:'opacity,transform'});
+   return()=>{animation.kill();if(directory.current)gsap.set(directory.current,{clearProps:'opacity,transform'})};
+ },[expanded]);
+ useEffect(()=>{
+   if(hash!=='#website-analytics-preferences')return;
+   setExpanded(true);
+   const reveal=()=>{const panel=document.getElementById('website-analytics-preferences');if(!panel)return false;panel.open=true;requestAnimationFrame(()=>panel.scrollIntoView({block:'center',behavior:'instant'}));return true};
+   if(reveal())return;
+   const observer=new MutationObserver(()=>{if(reveal())observer.disconnect()});if(directory.current)observer.observe(directory.current,{childList:true,subtree:true});return()=>observer.disconnect();
+ },[hash]);
+ const privacy=()=>{
+   window.dispatchEvent(new Event('vm:open-privacy'));
+   if(document.querySelector('.privacy-lens'))return;
+   const panel=document.getElementById('website-analytics-preferences');
+   if(panel){setExpanded(true);panel.open=true;requestAnimationFrame(()=>{panel.querySelector('summary')?.focus({preventScroll:true});panel.scrollIntoView({block:'center',behavior:'instant'})})}
+   else navigate('/cookies');
+ };
+ return <footer className="site-footer polished-footer signature-footer" data-site-section="footer" onKeyDown={event=>{if(event.key==='Escape'&&expanded){event.preventDefault();collapse()}}}>
+  <div className="footer-directory" id="signature-directory" ref={directory} hidden={!expanded}>
+   <nav aria-label="Portfolio links" className="footer-column"><strong>Portfolio</strong><div className="footer-links"><Link to="/about">About</Link><Link to="/work">Work</Link><Link to="/engineering">Engineering</Link><Link to="/writing">Writing</Link><a href="/corner">Corner</a></div></nav>
+   <nav aria-label="KRAVIA links" className="footer-column"><strong>KRAVIA</strong><div className="footer-links"><Link to="/kravia">Company</Link><Link to="/kravia#values">Corporate DNA</Link><Link to="/kravia#roadmap">Five-year vision</Link><Link to="/contact?channel=kravia">Business enquiries</Link></div></nav>
+   <nav aria-label="Resources and policies" className="footer-column"><strong>Resources</strong><div className="footer-links"><Link to="/now">Now</Link><Link to="/resume">Résumé</Link><Link to="/uses">Uses</Link><Link to="/lab">Lab</Link><Link to="/faq">FAQ</Link><Link to="/legal">Legal center</Link></div></nav>
+   <div className="site-preferences-slot" data-website-preferences/>
+  </div>
+  <div className="signature-strip">
+   <div className="signature-main">
+    <Link to="/" className="footer-brand" aria-label="Vamsi Marripudi home"><img src="/vm-mark.svg" alt="" width="28" height="28"/><span className="signature-identity"><strong>Vamsi Marripudi</strong><small>CTO · KRAVIA</small></span></Link>
+    <button type="button" ref={explore} className="signature-explore" aria-expanded={expanded} aria-controls="signature-directory" onClick={toggle}>Explore <ChevronUp aria-hidden="true"/></button>
+    <div className="footer-social" aria-label="Social profiles"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github aria-hidden="true"/></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin aria-hidden="true"/></a><a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram — @vamsi.compile" title="Instagram"><Instagram aria-hidden="true"/></a><a href={'mailto:'+profile.email} aria-label="Email" title="Email"><Mail aria-hidden="true"/></a><button type="button" className="footer-back-top" onClick={()=>window.scrollTo({top:0,behavior:readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})} aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true"/></button></div>
+   </div>
+   <div className="footer-bottom"><small className="footer-copyright">&copy; {new Date().getFullYear()} Vamsi Marripudi</small><nav aria-label="Footer"><Link to="/privacy">Privacy</Link><Link to="/cookies">Cookies</Link><Link to="/terms">Terms</Link><button type="button" className="signature-privacy" onClick={privacy} aria-label="Open privacy preferences" title="Privacy preferences"><Shield aria-hidden="true"/></button></nav></div>
+  </div>
+ </footer>
+}
 const mobileLinks=[['Home','/',HomeIcon],['Work','/work',Briefcase],['KRAVIA','/kravia',Layers],['About','/about',Users],['Corner','/corner',BookOpen],['Contact','/contact',MessageCircle],['Now','/now',Clock],['Engineering','/engineering',Code],['Writing','/writing',FileText],['Résumé','/resume',FileText],['Lab','/lab',Tool],['Uses','/uses',GridIcon]];
 function MobileQuickNav(){
  const {pathname}=useLocation(),[visible,setVisible]=useState(false),track=useRef(null);
@@ -376,6 +408,6 @@ function AppShell(){
   const knownPaths=['/','/now','/work','/engineering','/lab','/writing','/about','/journey','/resume','/uses','/contact','/kravia','/legal','/privacy','/terms','/cookies','/faq','/changelog','/ev-survey'];
   const knownDynamic=projects.some(project=>pathname===`/work/${project.slug}`)||posts.some(post=>pathname===`/writing/${post.slug}`);
   const utility=utilityPaths.includes(pathname)||(!knownPaths.includes(pathname)&&!knownDynamic);
-  return <>{!utility&&<><SiteMeasurement/><ScrollTop/><ScrollProgress/><Header/><MobileQuickNav/><PublicRouteMotion/></>}<Routes><Route path="/" element={<Home/>}/><Route path="/now" element={<Now/>}/><Route path="/work" element={<Work/>}/><Route path="/work/:slug" element={<Case/>}/><Route path="/engineering" element={<Engineering/>}/><Route path="/lab" element={<Lab/>}/><Route path="/writing" element={<Writing/>}/><Route path="/writing/:slug" element={<Post/>}/><Route path="/about" element={<About/>}/><Route path="/journey" element={<Journey/>}/><Route path="/resume" element={<Resume/>}/><Route path="/uses" element={<Uses/>}/><Route path="/contact" element={<Contact/>}/><Route path="/kravia" element={<Kravia/>}/><Route path="/legal" element={<LegalCenter/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="/terms" element={<Terms/>}/><Route path="/cookies" element={<Cookies/>}/><Route path="/faq" element={<FAQ/>}/><Route path="/changelog" element={<Changelog/>}/><Route path="/birthday" element={<BirthdayPage/>}/><Route path="/birthday/:shareId" element={<BirthdayPage/>}/><Route path="/ev-survey" element={<EVSurvey/>}/><Route path="/track/*" element={<TrackApp/>}/><Route path="/not-found" element={<UtilityPage kind="not-found"/>}/><Route path="/offline" element={<UtilityPage kind="offline"/>}/><Route path="/error" element={<UtilityPage kind="error"/>}/><Route path="/maintenance" element={<UtilityPage kind="maintenance"/>}/><Route path="/rate-limited" element={<UtilityPage kind="rate-limited"/>}/><Route path="*" element={<NotFound/>}/></Routes>{!utility&&<Footer/>}{!utility&&<ExperienceDock key={pathname}/>}{pathname==='/'&&<WelcomeRitual/>}{pathname==='/kravia'&&<WelcomeRitual key="kravia-invitation" variant="kravia"/>}</>;
+  return <>{!utility&&<><SiteMeasurement/><ScrollTop/><ScrollProgress/><Header/><MobileQuickNav/><PublicRouteMotion/></>}<Routes><Route path="/" element={<Home/>}/><Route path="/now" element={<Now/>}/><Route path="/work" element={<Work/>}/><Route path="/work/:slug" element={<Case/>}/><Route path="/engineering" element={<Engineering/>}/><Route path="/lab" element={<Lab/>}/><Route path="/writing" element={<Writing/>}/><Route path="/writing/:slug" element={<Post/>}/><Route path="/about" element={<About/>}/><Route path="/journey" element={<Journey/>}/><Route path="/resume" element={<Resume/>}/><Route path="/uses" element={<Uses/>}/><Route path="/contact" element={<Contact/>}/><Route path="/kravia" element={<Kravia/>}/><Route path="/legal" element={<LegalCenter/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="/terms" element={<Terms/>}/><Route path="/cookies" element={<Cookies/>}/><Route path="/faq" element={<FAQ/>}/><Route path="/changelog" element={<Changelog/>}/><Route path="/birthday" element={<BirthdayPage/>}/><Route path="/birthday/:shareId" element={<BirthdayPage/>}/><Route path="/ev-survey" element={<EVSurvey/>}/><Route path="/track/*" element={<TrackApp/>}/><Route path="/not-found" element={<UtilityPage kind="not-found"/>}/><Route path="/offline" element={<UtilityPage kind="offline"/>}/><Route path="/error" element={<UtilityPage kind="error"/>}/><Route path="/maintenance" element={<UtilityPage kind="maintenance"/>}/><Route path="/rate-limited" element={<UtilityPage kind="rate-limited"/>}/><Route path="*" element={<NotFound/>}/></Routes>{!utility&&<Footer key={pathname}/>}{!utility&&<ExperienceDock key={pathname}/>}{pathname==='/'&&<WelcomeRitual/>}{pathname==='/kravia'&&<WelcomeRitual key="kravia-invitation" variant="kravia"/>}</>;
 }
 export default function App(){return <ToastProvider><AppErrorBoundary><NetworkWatcher/><AppShell/></AppErrorBoundary></ToastProvider>}
