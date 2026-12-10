@@ -125,3 +125,44 @@ html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!impor
 @media(max-width:360px){#root .signature-footer .footer-social{padding-inline-end:0}#root .signature-footer .footer-bottom{padding-inline-end:52px;gap:0 .35rem}#root .signature-footer .footer-bottom nav{gap:0 .4rem}}
 @media(prefers-reduced-motion:reduce){#root .signature-footer *{transition:none!important;animation:none!important}}
 html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!important;animation:none!important}
+
+/* Mobile shell correction. Keep route and footer in independent stable flow
+   regions; no transform, flex ordering or absolute placement of routed content. */
+#root .portfolio-shell{display:block;position:relative;min-width:0;max-width:100%;isolation:auto}
+#root .portfolio-route-content,#root .portfolio-footer-region{display:block;position:relative;min-width:0;max-width:100%;width:100%;order:0;grid-area:auto}
+#root .portfolio-footer-region>.site-footer{position:static;order:0;grid-area:auto}
+#root .portfolio-shell .header-contact svg{display:block!important;visibility:visible!important;opacity:1!important;flex:none;stroke:currentColor}
+#root .portfolio-shell .experience-dock-menu>.dock-mobile-tool{display:none}
+@media(max-width:840px){
+ /* One compact glass surface, not a full-width toolbar. Original mark unchanged. */
+ #root:has([data-public-portfolio-marker]) .portfolio-shell>.site-header.liquid-glass-header,
+ #root .portfolio-shell>.site-header.liquid-glass-header{
+   position:sticky;top:max(8px,env(safe-area-inset-top));z-index:120;
+   display:flex;align-items:center;justify-content:center;
+   width:52px;min-width:52px;max-width:52px;height:52px;min-height:52px;
+   margin:8px auto 8px max(12px,env(safe-area-inset-left));padding:0;
+   border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);
+   border-radius:18px;background:color-mix(in srgb,var(--bg) 24%,transparent);
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.06),0 4px 16px color-mix(in srgb,var(--ink) 9%,transparent);
+   -webkit-backdrop-filter:blur(19px) saturate(1.35);backdrop-filter:blur(19px) saturate(1.35);
+   isolation:isolate;
+ }
+ #root .portfolio-shell>.site-header.liquid-glass-header .cinematic-wordmark{
+   display:grid;place-items:center;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:inherit;background:transparent;
+ }
+ #root .portfolio-shell>.site-header.liquid-glass-header .cinematic-wordmark img{display:block;width:30px;height:30px;object-fit:contain;flex:none}
+ #root .portfolio-shell>.site-header.liquid-glass-header .cinematic-wordmark span,
+ #root .portfolio-shell>.site-header.liquid-glass-header .desktop-nav,
+ #root:has([data-public-portfolio-marker]) .portfolio-shell>.site-header.liquid-glass-header .header-actions,
+ #root .portfolio-shell>.site-header.liquid-glass-header .header-actions{display:none!important}
+ #root .portfolio-shell .experience-dock-menu>.dock-mobile-tool{display:flex}
+ #root .portfolio-shell .experience-dock-menu{max-height:calc(100dvh - 155px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+ #root:has([data-public-portfolio-marker]) .portfolio-shell .mobile-quick-nav:not([hidden]){
+   background:color-mix(in srgb,var(--bg) 88%,transparent);
+   -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
+   box-shadow:inset 0 1px 0 color-mix(in srgb,white 23%,transparent),0 10px 30px #0002;
+ }
+ @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+   #root:has([data-public-portfolio-marker]) .portfolio-shell>.site-header.liquid-glass-header,#root .portfolio-shell>.site-header.liquid-glass-header{background:color-mix(in srgb,var(--bg) 76%,transparent)}
+ }
+}

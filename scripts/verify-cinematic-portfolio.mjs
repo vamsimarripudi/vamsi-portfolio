@@ -19,16 +19,18 @@ try{
   await page.getByRole('heading',{name:'Building useful things, sharing real stories.'}).waitFor();
   await page.getByRole('heading',{name:'Fixture: published story'}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Read story'}).getAttribute('href'),'/corner/post/fixture-published-story');
-  // Exercise the actual header controls, then close the dialog before screenshots.
-  const search=page.getByRole('button',{name:'Open command menu'});
+  // The desktop header retains its controls. Mobile moves them to the visitor dock.
+  const consent=page.getByRole('button',{name:'Keep off',exact:true});
+  if(await consent.isVisible())await consent.click();
+  const mobile=viewport.width<=840,dockControls=page.getByRole('button',{name:'Visitor controls'});
+  if(mobile){await dockControls.click();await page.locator('.experience-dock-menu').waitFor();assert.ok(await page.locator('.dock-mobile-tool').last().isVisible());}
+  const search=mobile?page.locator('.experience-dock-menu').getByRole('button',{name:'Open command menu'}):page.locator('.site-header').getByRole('button',{name:'Open command menu'});
   assert.ok(await search.isVisible(),'search is reachable at '+viewport.width);
   await search.click();
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({state:'hidden'});
-  assert.ok(await page.getByRole('button',{name:/Theme:/}).isVisible());
-  const consent=page.getByRole('button',{name:'Keep off',exact:true});
-  if(await consent.isVisible())await consent.click();
+  if(!mobile)assert.ok(await page.locator('.site-header').getByRole('button',{name:/Theme:/}).isVisible());
   await page.locator('.cinematic-landscape.has-photo').waitFor();
   assert.ok(await page.locator('.cinematic-photo').evaluate(img=>img.complete&&img.naturalWidth===889));
   await page.waitForTimeout(1250);
