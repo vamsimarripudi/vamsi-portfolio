@@ -66,7 +66,12 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('.hero-title').waitFor();
   assert.equal(await page.locator('.welcome-dialog').count(),0,'Same tab reload does not repeat welcome');
-  assert.ok(await page.getByRole('button',{name:'Open command menu'}).isVisible());
+  if(width<=840){
+   assert.equal(await page.locator('.liquid-glass-header .header-actions').isVisible(),false);
+   const dock=page.getByRole('button',{name:'Visitor controls'});await dock.click();
+   await page.locator('.experience-dock-menu').getByRole('button',{name:'Open command menu'}).waitFor({state:'visible'});
+   await dock.click();
+  }else assert.ok(await page.locator('.site-header').getByRole('button',{name:'Open command menu'}).isVisible());
   assert.equal(errors.length,0,errors.join('\n'));
   await context.close();
  }
