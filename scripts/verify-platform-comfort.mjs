@@ -46,7 +46,7 @@ try {
   await page.locator('h1:visible,h2:visible,[aria-label="Command Chat"]:visible').first().waitFor({timeout:10000});await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const data=await page.evaluate(()=>{
    const visible=n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden';
-   const headings=[...document.querySelectorAll('h1,h2,h3')].filter(visible).map(n=>({tag:n.tagName,size:parseFloat(getComputedStyle(n).fontSize),text:n.textContent.slice(0,45)}));
+   const headings=[...document.querySelectorAll('h1,h2,h3')].filter(visible).map(n=>({tag:n.tagName,size:parseFloat(getComputedStyle(n).fontSize),text:n.textContent.slice(0,45),cinematicStory:!!n.closest('.cinematic-story')}));
    const fields=[...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select')].filter(visible).map(n=>({name:n.name,ui:getComputedStyle(n).getPropertyValue('--ui-body'),size:parseFloat(getComputedStyle(n).fontSize),width:n.getBoundingClientRect().width,right:n.getBoundingClientRect().right}));
    const card=document.querySelector('.signin-box'),back=card?.querySelector(':scope>a'),submit=card?.querySelector('button[type=submit]');
    const below=[...document.body.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().bottom>innerHeight+1).slice(-12).map(n=>({tag:n.tagName,class:n.className,bottom:n.getBoundingClientRect().bottom,position:getComputedStyle(n).position}));return {below,bodyHeight:document.body.scrollHeight,rootFont:getComputedStyle(document.documentElement).fontSize,style:document.querySelector('style:last-of-type')?.textContent,width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,headings,fields,
@@ -59,7 +59,9 @@ try {
   // original compact limits; the overflow and 200%-text checks still apply.
   for(const h of data.headings){
    const cornerEditorial=label.startsWith('/corner ')&&h.tag==='H1'&&h.text.startsWith('A little bit of life,');
-   const limit=cornerEditorial?(data.width<=430?42:data.width<=900?62:80):({H1:32,H2:24,H3:20}[h.tag]);
+   const portfolioHero=label.startsWith('/ ')&&h.tag==='H1'&&h.text.startsWith('Building useful things,');
+   const portfolioStory=label.startsWith('/ ')&&h.tag==='H3'&&h.cinematicStory;
+   const limit=cornerEditorial?(data.width<=430?42:data.width<=900?62:80):portfolioHero?80:portfolioStory?24:({H1:32,H2:24,H3:20}[h.tag]);
    assert.ok(h.size<=limit*scale+.1,label+' oversized '+JSON.stringify({...h,limit,scale}));
   }
   for(const f of data.fields)assert.ok(f.size>=16*scale-.1,label+' small input '+JSON.stringify({f,root:data.rootFont,style:data.style}));

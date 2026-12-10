@@ -33,7 +33,7 @@ test('living engineering canvas keeps animation decorative, accessible and low p
   assert.match(jsx,/cancelAnimationFrame/);
   assert.match(css,/prefers-reduced-motion:reduce/);
   assert.match(css,/pointer:coarse/);
-  assert.match(app,/<LivingEngineeringCanvas\/>/);
+  assert.ok(app.includes('<CinematicHome projects={projects} profile={profile}/>'));
   assert.match(app,/path="\/legal" element=\{<LegalCenter\/>\}/);
   assert.match(app,/to="\/legal">Legal center/);
 });
