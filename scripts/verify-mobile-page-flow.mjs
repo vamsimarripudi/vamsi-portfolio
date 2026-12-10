@@ -6,8 +6,12 @@ const vite=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'
 const origin='http://127.0.0.1:'+vite.httpServer.address().port;
 await mkdir('screenshots/mobile-flow',{recursive:true});
 async function check(page,route,label,mobile=true){
- await page.waitForFunction(r=>location.pathname===r,route);
+ // Wait for the React commit, not merely the URL (the history URL changes first).
+ await page.waitForFunction(r=>location.pathname===r&&document.querySelector('.portfolio-page-flow')?.dataset.pagePath===r,route);
+ const routeContent={'/':'.cinematic-hero','/contact':'.conversation-studio','/work':'[data-project-card="pakkafollow"]','/kravia':'.thesis-cover'}[route];
+ if(routeContent)await page.locator('#main '+routeContent).first().waitFor();
  await page.locator('#main').waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await page.locator('.signature-footer').waitFor();
  await page.waitForFunction(()=>{
   const main=document.querySelector('#main'),footer=document.querySelector('.signature-footer');
