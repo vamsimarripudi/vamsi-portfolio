@@ -125,3 +125,15 @@ html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!impor
 @media(max-width:360px){#root .signature-footer .footer-social{padding-inline-end:0}#root .signature-footer .footer-bottom{padding-inline-end:52px;gap:0 .35rem}#root .signature-footer .footer-bottom nav{gap:0 .4rem}}
 @media(prefers-reduced-motion:reduce){#root .signature-footer *{transition:none!important;animation:none!important}}
 html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!important;animation:none!important}
+
+/* Mobile route-transition repair: keep routed content and its signature footer
+   in a stable block-flow container; no visual ordering or viewport positioning
+   on either the routed page or footer. Private routes retain their own shell. */
+#root .portfolio-page-flow{display:block;min-width:0;width:100%}
+#root .portfolio-page-flow>.site-footer.signature-footer{position:static;order:0;inset:auto;float:none;clear:both}
+#root .polished-header .header-contact svg{display:block;flex:none}
+@media(max-width:840px){
+ #root .site-header.polished-header .header-actions>.header-contact,
+ #root:has([data-public-portfolio-marker]) .site-header.polished-header .header-actions>.header-contact{display:none!important}
+ #root .polished-header .header-actions{gap:.3rem}
+}

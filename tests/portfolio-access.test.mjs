@@ -28,3 +28,5 @@ test('color identity and reduced-motion safety are preserved',()=>{
 });
 
 test('mobile navigation is delayed on the hero, swipeable and no longer hamburger based',()=>{assert.ok(app.includes('data-mobile-nav-visible'));assert.ok(app.includes("hero.getBoundingClientRect().bottom"));assert.ok(app.includes('className="mobile-nav-track"'));assert.doesNotMatch(app,/className="menu-button"/);assert.ok(app.includes('aria-label="Get in touch"'));assert.doesNotMatch(app.slice(app.indexOf('function Footer(){'),app.indexOf('const mobileLinks=')),/PublicMotionSettings|Motion preference/)});
+
+test('public route content and footer share a stable flow; route reset keys are distinct',()=>{assert.match(app,/className="portfolio-page-flow"[^>]*>\{routeView\}<Footer key=\{['"]footer:/);assert.match(app,/<ExperienceDock key=\{['"]dock:/);assert.doesNotMatch(app,/<(?:Footer|ExperienceDock) key=\{pathname\}/);const css=read('src/PortfolioRefinement.css');assert.match(css,/\.portfolio-page-flow\{display:block/);assert.match(css,/\.header-actions>\.header-contact\{display:none!important\}/)});
