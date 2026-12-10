@@ -125,3 +125,25 @@ html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!impor
 @media(max-width:360px){#root .signature-footer .footer-social{padding-inline-end:0}#root .signature-footer .footer-bottom{padding-inline-end:52px;gap:0 .35rem}#root .signature-footer .footer-bottom nav{gap:0 .4rem}}
 @media(prefers-reduced-motion:reduce){#root .signature-footer *{transition:none!important;animation:none!important}}
 html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!important;animation:none!important}
+
+/* Mobile shell repair — stable route-content region and VM-only liquid glass. */
+#root .portfolio-route-content{display:flow-root;min-width:0;width:100%;position:relative;order:0}
+#root .signature-footer{position:relative;order:0;clear:both}
+#root .liquid-header .header-contact svg{display:block;visibility:visible;opacity:1;stroke:currentColor;fill:none;flex:none}
+#root .experience-dock-menu .dock-mobile-tool{display:none}
+@media(max-width:840px){
+ #root .site-header.polished-header.liquid-header,#root:has([data-public-portfolio-marker]) .site-header.polished-header.liquid-header,#root:has(.cinematic-home) .site-header.polished-header.liquid-header{position:sticky;top:max(6px,env(safe-area-inset-top));width:calc(100% - 24px);max-width:none;height:50px;min-height:50px;margin:6px auto 3px;padding:0!important;justify-content:flex-start;align-items:center;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;isolation:auto}
+ #root .liquid-header :is(.header-actions,.desktop-nav){display:none!important}
+ #root .site-header.liquid-header .cinematic-wordmark{position:relative;display:grid;place-items:center;pointer-events:auto;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--line) 62%,transparent);background:color-mix(in srgb,var(--bg) 46%,transparent);backdrop-filter:blur(18px) saturate(1.65);-webkit-backdrop-filter:blur(18px) saturate(1.65);box-shadow:0 4px 18px color-mix(in srgb,var(--ink) 9%,transparent),inset 0 1px 1px #ffffff38,inset 0 -1px 1px #ffffff13;transition:background .2s,border-color .2s}
+ #root .site-header.liquid-header .cinematic-wordmark:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,#ffffff20,transparent 48%);border-radius:inherit}
+ #root .site-header.liquid-header .cinematic-wordmark img{width:28px;height:28px;position:relative;object-fit:contain}
+ #root .site-header.liquid-header .cinematic-wordmark span{display:none!important}
+ #root .experience-dock-menu .dock-mobile-tool{display:flex}
+ #root .mobile-nav-track button{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:.24rem;scroll-snap-align:start;min-width:66px;max-width:112px;min-height:52px;padding:.35rem .5rem;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;line-height:1.25}
+ #root .mobile-nav-track button svg{width:18px;height:18px;flex:none}
+ #root .mobile-nav-track button span{font:650 .68rem/1.25 system-ui,sans-serif;overflow-wrap:anywhere;text-align:center}
+ #root .mobile-nav-track button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+ #root .mobile-nav-track button:hover{background:var(--surface);color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){#root .liquid-header .cinematic-wordmark{transition:none!important}}
+html[data-portfolio-motion=minimal] #root .liquid-header .cinematic-wordmark{transition:none!important}
