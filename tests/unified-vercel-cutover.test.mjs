@@ -27,3 +27,14 @@ test('rejected Railway host or incomplete source cannot produce routing changes'
   }
   assert.throws(()=>renderUnifiedCutover({rewrites:[]},{railwayOrigin:origin}));
 });
+
+test('new Railway account origin replaces both old Corner destinations and portfolio API destination',()=>{
+  const replacement='https://portfolio-backend-new.up.railway.app';
+  const next=renderUnifiedCutover(existing,{railwayOrigin:replacement});
+  for(const source of ['/corner','/corner/:path*','/api/:path*'])assert.equal(next.rewrites.find(r=>r.source===source).destination,replacement+source);
+  assert.deepEqual(next.headers,existing.headers);
+  assert.deepEqual(next.redirects,existing.redirects);
+  assert.deepEqual(next.crons,existing.crons);
+  assert.ok(!next.rewrites.some(r=>r.destination.startsWith(origin+'/corner')));
+  assert.ok(existing.rewrites.find(r=>r.source==='/corner').destination.startsWith(origin));
+});
