@@ -1,0 +1,163 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { FiArrowRight, FiMoon, FiSun, FiSunrise, FiX } from 'react-icons/fi';
+import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { MOTION_EVENT, readMotionMode } from './motionPreferences.js';
+import { hasSeenWelcome, localGreeting, rememberWelcome } from './welcomePolicy.js';
+import './WelcomeRitual.css';
+
+gsap.registerPlugin(SplitText);
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||readMotionMode()==='minimal'||Boolean(navigator.connection?.saveData);
+
+export default function WelcomeRitual(){
+  const [open,setOpen]=useState(()=>!hasSeenWelcome());
+  const [greeting]=useState(()=>localGreeting());
+  const dialogRef=useRef(null),cardRef=useRef(null),titleRef=useRef(null),actionRef=useRef(null),revealRef=useRef(null);
+  const entranceRef=useRef(null),exitRef=useRef(null),closingRef=useRef(false),dragRef=useRef(null);
+  const finish=useCallback(()=>setOpen(false),[]);
+  const dismiss=useCallback(()=>{
+    const dialog=dialogRef.current,card=cardRef.current;
+    if(!dialog?.open||closingRef.current)return;
+    closingRef.current=true;
+    if(reduced()){finish();return}
+    entranceRef.current?.progress(1).kill();
+    dialog.dataset.phase='closing';
+    const full=readMotionMode()==='cinematic';
+    const duration=full ? .48 : .24;
+    exitRef.current=gsap.timeline({onComplete:finish,defaults:{duration,ease:'power2.inOut'}})
+      .to(card,{scale:.93,y:12,opacity:0,clipPath:full?'circle(0% at 50% 50%)':'inset(0% round 24px)'},0)
+      .to(revealRef.current,{'--welcome-opening':'150vmax',opacity:0},0)
+      .to(document.documentElement,{'--welcome-depth':1},0);
+  },[finish]);
+
+  useLayoutEffect(()=>{
+    if(!open)return;
+    const dialog=dialogRef.current;
+    if(!dialog||typeof dialog.showModal!=='function')return;
+    const previous=document.activeElement,root=document.documentElement;
+    closingRef.current=false;
+    dialog.dataset.phase='open';
+    dialog.dataset.motion=reduced()?'minimal':readMotionMode();
+    root.dataset.welcomeActive='true';
+    try{dialog.showModal()}catch{delete root.dataset.welcomeActive;return}
+    rememberWelcome();
+    titleRef.current?.focus({preventScroll:true});
+    return()=>{
+      if(dialog.open)dialog.close();
+      delete root.dataset.welcomeActive;
+      root.style.removeProperty('--welcome-depth');
+      window.dispatchEvent(new Event('vm:welcome-closed'));
+      requestAnimationFrame(()=>{
+        if(root.hasAttribute('data-welcome-active')||window.location.pathname!=='/')return;
+        const target=previous instanceof HTMLElement&&previous!==document.body&&previous.isConnected&&!dialog.contains(previous)
+          ?previous:document.querySelector('#main h1');
+        if(target instanceof HTMLElement){if(target.matches('h1')&&!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true})}
+      });
+    };
+  },[open]);
+
+  useLayoutEffect(()=>{
+    if(!open)return;
+    const dialog=dialogRef.current,card=cardRef.current;
+    if(!dialog?.open||!card)return;
+    const root=document.documentElement,media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let split=null,context=null,removePointer=()=>{};
+    const cleanupMotion=()=>{
+      entranceRef.current?.kill();entranceRef.current=null;
+      exitRef.current?.kill();exitRef.current=null;
+      removePointer();removePointer=()=>{};
+      split?.revert();split=null;
+      context?.revert();context=null;
+      root.style.removeProperty('--welcome-depth');
+    };
+    const run=()=>{
+      cleanupMotion();
+      dialog.dataset.motion=reduced()?'minimal':readMotionMode();
+      if(closingRef.current){finish();return}
+      if(reduced())return;
+      const full=readMotionMode()==='cinematic';
+      const desktop=matchMedia('(min-width:841px) and (pointer:fine)').matches;
+      context=gsap.context(()=>{
+        split=SplitText.create(titleRef.current,{type:'words',aria:'auto',wordsClass:'welcome-word'});
+        const timeline=gsap.timeline({defaults:{ease:'power3.out'},onComplete:()=>{split?.revert();split=null}});
+        entranceRef.current=timeline;
+        timeline.fromTo(card,{opacity:.72,scale:full ? .94 : .98,y:desktop?18:28},{opacity:1,scale:1,y:0,duration:full ? .72 : .32},0)
+          .fromTo(card.querySelector('.welcome-logo'),{scale:.8,y:8,rotate:-5},{scale:1,y:0,rotate:0,duration:.64,ease:'back.out(1.5)'},.15)
+          .fromTo(split.words,{yPercent:50,opacity:.25},{yPercent:0,opacity:1,duration:full ? .65 : .3,stagger:full ? .055 : .025},.28)
+          .fromTo(card.querySelectorAll('[data-welcome-enter]'),{y:9,opacity:.55},{y:0,opacity:1,duration:.52,stagger:.085},.57)
+          .fromTo(card.querySelector('.welcome-reflection'),{xPercent:-90,opacity:0},{xPercent:90,opacity:.7,duration:1.05,ease:'sine.inOut'},.42);
+        if(full){
+          timeline.to(root,{'--welcome-depth':.985,duration:.65,ease:'power2.out'},0);
+          timeline.to(card.querySelector('.welcome-reflection'),{opacity:0,duration:.28},1.48);
+        }
+        if(full&&desktop){
+          const button=actionRef.current;
+          const mx=gsap.quickTo(button,'x',{duration:.3,ease:'power3.out'}),my=gsap.quickTo(button,'y',{duration:.3,ease:'power3.out'});
+          const shine=event=>{
+            const b=card.getBoundingClientRect();
+            card.style.setProperty('--welcome-x',((event.clientX-b.left)/Math.max(b.width,1))*100+'%');
+            card.style.setProperty('--welcome-y',((event.clientY-b.top)/Math.max(b.height,1))*100+'%');
+          };
+          const move=event=>{const b=button.getBoundingClientRect();mx((event.clientX-b.left-b.width/2)*.07);my((event.clientY-b.top-b.height/2)*.13)};
+          const leave=()=>{mx(0);my(0)};
+          card.addEventListener('pointermove',shine,{passive:true});
+          button.addEventListener('pointermove',move,{passive:true});button.addEventListener('pointerleave',leave);
+          removePointer=()=>{card.removeEventListener('pointermove',shine);button.removeEventListener('pointermove',move);button.removeEventListener('pointerleave',leave);card.style.removeProperty('--welcome-x');card.style.removeProperty('--welcome-y');mx.tween.kill();my.tween.kill()};
+        }
+      },dialog);
+    };
+    run();
+    media.addEventListener('change',run);window.addEventListener(MOTION_EVENT,run);
+    return()=>{media.removeEventListener('change',run);window.removeEventListener(MOTION_EVENT,run);cleanupMotion()};
+  },[open,finish]);
+
+  const handleKeys=event=>{
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();event.stopPropagation();return}
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dismiss();return}
+    if(event.key!=='Tab')return;
+    const controls=Array.from(dialogRef.current.querySelectorAll('button:not([disabled])')).filter(el=>el.getClientRects().length);
+    if(!controls.length)return;
+    const first=controls[0],last=controls.at(-1),active=document.activeElement;
+    if(event.shiftKey&&(active===first||!controls.includes(active))){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&(active===last||!controls.includes(active))){event.preventDefault();first.focus()}
+  };
+  const pointerDown=event=>{
+    if(event.button!==0||closingRef.current)return;
+    dragRef.current={id:event.pointerId,y:event.clientY};
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const pointerMove=event=>{
+    const drag=dragRef.current;
+    if(!drag||drag.id!==event.pointerId||reduced())return;
+    cardRef.current?.style.setProperty('--welcome-drag',Math.max(0,Math.min(110,(event.clientY-drag.y)*.7))+'px');
+  };
+  const resetDrag=()=>{dragRef.current=null;cardRef.current?.style.removeProperty('--welcome-drag')};
+  const pointerUp=event=>{
+    const drag=dragRef.current;
+    if(!drag||drag.id!==event.pointerId)return;
+    const distance=event.clientY-drag.y;
+    resetDrag();
+    if(distance>55)dismiss();
+  };
+  if(!open)return null;
+  return createPortal(
+    <dialog ref={dialogRef} className="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-description" aria-modal="true" onCancel={event=>{event.preventDefault();dismiss()}} onKeyDown={handleKeys} onClick={event=>{if(event.target===event.currentTarget)dismiss()}}>
+      <div ref={revealRef} className="welcome-reveal" aria-hidden="true"/>
+      <div ref={cardRef} className="welcome-card">
+        <div className="welcome-reflection" aria-hidden="true"/>
+        <button className="welcome-grab" type="button" aria-label="Dismiss welcome sheet" onClick={dismiss} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={resetDrag}><span/></button>
+        <button className="welcome-close" type="button" aria-label="Close welcome" onClick={dismiss}><FiX aria-hidden="true"/></button>
+        <div className="welcome-inner">
+          <div className="welcome-logo"><img src="/vm-mark.svg" width="58" height="58" alt="Vamsi Marripudi"/></div>
+          <p className="welcome-kicker" data-welcome-enter><span/> A personal space on the internet <span/></p>
+          <div className="welcome-time" data-welcome-enter aria-hidden="true">{greeting.period==='morning'?<FiSunrise/>:greeting.period==='afternoon'?<FiSun/>:<FiMoon/>}</div>
+          <h2 id="welcome-title" ref={titleRef} tabIndex={-1} className="welcome-title"><span>{greeting.text}</span><em>Welcome to my world.</em></h2>
+          <p id="welcome-description" className="welcome-description" data-welcome-enter>A little bit of engineering, a little bit of life, and everything I learn along the way.</p>
+          <button ref={actionRef} type="button" className="welcome-enter" onClick={dismiss}><span>Enter my world</span><FiArrowRight aria-hidden="true"/></button>
+          <p className="welcome-foot" data-welcome-enter>Built with curiosity. Shared with purpose.</p>
+        </div>
+      </div>
+    </dialog>,document.body
+  );
+}

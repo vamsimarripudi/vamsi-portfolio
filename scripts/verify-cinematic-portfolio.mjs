@@ -14,6 +14,8 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/corner/api/posts?*',route=>route.fulfill({json:{data:[{slug:'fixture-published-story',title:'Fixture: published story',category:'Life',excerpt:'A deterministic browser test fixture.',published_at:'2026-10-26T12:00:00Z',media:[]}]}}));
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Enter my world'}).click();
+  await page.locator('.welcome-dialog').waitFor({state:'detached'});
   await page.getByRole('heading',{name:'Building useful things, sharing real stories.'}).waitFor();
   await page.getByRole('heading',{name:'Fixture: published story'}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Read story'}).getAttribute('href'),'/corner/post/fixture-published-story');
@@ -64,6 +66,7 @@ try{
  const page=await context.newPage();
  await page.route('**/corner/api/posts?*',route=>route.fulfill({status:503,body:'unavailable'}));
  await page.goto(origin+'/');
+ await page.getByRole('button',{name:'Enter my world'}).click();
  await page.getByRole('link',{name:'Explore Corner'}).waitFor();
  assert.equal(await page.locator('.cinematic-scroll svg').evaluate(el=>getComputedStyle(el).animationName),'none');
  assert.equal(await page.locator('.cinematic-line > span').first().evaluate(el=>getComputedStyle(el).transform),'none');

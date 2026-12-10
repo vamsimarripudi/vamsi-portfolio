@@ -38,7 +38,7 @@ const screenshots='screenshots/website-analytics';await mkdir(screenshots,{recur
 try{
  const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:1366,height:900}}),page=await context.newPage(),sent=[],errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/website/events'))sent.push({method:r.method(),body:r.postDataJSON()})});
- await page.goto(origin+'/');await page.locator('#website-analytics-preferences').waitFor();assert.equal(sent.length,0);assert.equal(await page.evaluate(()=>sessionStorage.getItem('vm_site_journey_v1')),null);
+ await page.goto(origin+'/');await page.getByRole('button',{name:'Enter my world'}).click();await page.locator('.welcome-dialog').waitFor({state:'detached'});await page.locator('#website-analytics-preferences').waitFor();assert.equal(sent.length,0);assert.equal(await page.evaluate(()=>sessionStorage.getItem('vm_site_journey_v1')),null);
  await page.locator('#website-analytics-preferences summary').click();const allowed=page.waitForResponse(r=>r.url().endsWith('/api/website/events')&&r.request().method()==='POST');await page.getByRole('button',{name:'Allow website analytics'}).click();assert.equal((await(await allowed).json()).accepted,true);
  const journey=sent[0].body.journey;
  // Actual React navigation: route changes start page visits without a full reload.

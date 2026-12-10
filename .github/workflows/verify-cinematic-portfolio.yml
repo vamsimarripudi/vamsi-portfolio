@@ -1,7 +1,7 @@
 name: Verify cinematic portfolio
 on:
   pull_request:
-    paths: ['src/**','tests/cinematic-portfolio.test.mjs','scripts/verify-cinematic-portfolio.mjs','.github/workflows/verify-cinematic-portfolio.yml']
+    paths: ['src/**','public/website-analytics.js','public/website-analytics.css','tests/cinematic-portfolio.test.mjs','tests/welcome-ritual.test.mjs','scripts/verify-cinematic-portfolio.mjs','scripts/verify-welcome-ritual.mjs','.github/workflows/verify-cinematic-portfolio.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,14 +16,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test tests/cinematic-portfolio.test.mjs
+      - run: node --test tests/cinematic-portfolio.test.mjs tests/welcome-ritual.test.mjs
       - run: npm run build
       - run: npm install --no-save --no-package-lock playwright@1.64.0
       - run: npx playwright install chromium --with-deps
       - run: node scripts/verify-cinematic-portfolio.mjs
+      - run: node scripts/verify-welcome-ritual.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cinematic-portfolio-screenshots
-          path: screenshots/cinematic/
+          path: |
+            screenshots/cinematic/
+            screenshots/welcome/
           if-no-files-found: ignore
