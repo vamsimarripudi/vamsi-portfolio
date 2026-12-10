@@ -62,7 +62,8 @@ html{overflow-x:clip}
 #root .polished-footer .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem;align-items:start}
 #root .polished-footer .footer-column a,#root .polished-footer .footer-bottom nav a{display:inline-flex;align-items:center;min-height:30px;padding:.2rem 0;color:var(--muted);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere;min-width:0}
 #root .polished-footer .footer-column a:hover,#root .polished-footer .footer-bottom nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-#root .polished-footer>.footer-bottom{margin-top:.85rem;padding-top:.65rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem .8rem}
+/* Keep footer utilities outside the fixed visitor dock footprint without increasing footer height. */
+#root .polished-footer>.footer-bottom{margin-top:.85rem;padding-top:.65rem;padding-inline-end:max(0px,calc(84px - 50vw + 50%));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem .8rem}
 #root .polished-footer .footer-copyright{display:block;width:auto;margin:0;color:var(--muted);font-size:.74rem;line-height:1.5}
 #root .polished-footer .footer-bottom nav{display:flex;flex-wrap:wrap;align-items:center;width:auto;order:0;gap:0 .75rem;margin:0;padding:0;border:0}
 #root .polished-footer .site-preferences-slot{display:block;min-width:0;width:auto;flex:0 1 auto;margin:0}
