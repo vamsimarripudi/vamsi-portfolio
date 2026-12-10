@@ -6,3 +6,19 @@ test('corporate relay fixed destination, explicit acknowledgement and verified r
 test('feedback is independent, anonymous and context opt-in',()=>{for(const spec of FEEDBACK){const p={schemaVersion:1,category:spec.id,requestId:id,acknowledged:true,anonymous:true,answers:fill(spec.fields),context:{include:false,page:'/work',device:'mobile'}};const checked=validateFeedback(p);assert.equal(checked.ok,true,spec.id);assert.equal(checked.email,'');assert.equal(checked.page,null);assert.equal(validateFeedback({...p,answers:{...p.answers,email:'x@y.test'}}).ok,false)}assert.throws(()=>screenshotValue('data:image/svg+xml;base64,PHN2Zz4=','bug'));assert.throws(()=>screenshotValue('data:image/jpeg;base64,/9j/2Q==','idea'))});
 test('private feedback API requires owner session',async()=>{const {default:handler}=await import('../api/track/metrics.js');const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(x){this.data=x;return this}};await handler({method:'GET',headers:{},query:{view:'feedback-private'}},res);assert.equal(res.code,401);assert.equal(res.headers['Cache-Control'],'private, no-store')});
 test('original company logo is unchanged',()=>{const b=readFileSync(new URL('../public/brand/kravia-official.png',import.meta.url));assert.equal(createHash('sha1').update('blob '+b.length+String.fromCharCode(0)).update(b).digest('hex'),'3fb555b4194dff8ff20094737d372993e015b42e')});
+
+test('feedback persistence, deduplication, dashboard metrics and audit run against isolated PostgreSQL',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {submitFeedback,readFeedback,updateFeedback}=await import('../server/feedback-store.js');
+ const db=new PGlite(),previous=process.env.TRACK_SESSION_SECRET;process.env.TRACK_SESSION_SECRET='isolated-feedback-test-secret';
+ const sql=async(strings,...values)=>{const statement=strings.reduce((a,v,i)=>a+(i?'$'+i:'')+v,'');return (await db.query(statement,values)).rows};
+ try{
+ await db.exec(readFileSync(new URL('../db/migrations/0004_portfolio_feedback.sql',import.meta.url),'utf8'));
+ const request={headers:{},socket:{remoteAddress:'127.0.0.1'}},payload={schemaVersion:1,category:'experience',requestId:id,acknowledged:true,anonymous:true,answers:{rating:'5',navigation:'Easy'},context:{include:true,page:'/kravia',device:'desktop'}};
+ const reference=await submitFeedback(request,payload,sql);assert.match(reference,/^VM-FB-\d{4}-[A-F0-9]{12}$/);assert.equal(await submitFeedback(request,payload,sql),reference);
+ const summary=await readFeedback({},sql);assert.equal(summary.metrics.total,1);assert.equal(summary.metrics.satisfaction,5);assert.equal(summary.pages[0].page_path,'/kravia');
+ const detail=await readFeedback({referenceId:reference},sql);assert.equal(detail.record.email,'');assert.equal(detail.record.name,'');
+ await updateFeedback({referenceId:reference,action:'update',status:'RESOLVED',priority:'HIGH'},{owner_email:'owner@example.test'},sql);
+ const updated=await readFeedback({referenceId:reference},sql);assert.equal(updated.record.status,'RESOLVED');assert.equal(updated.activity[0].event_type,'feedback.updated');
+ }finally{await db.close();if(previous===undefined)delete process.env.TRACK_SESSION_SECRET;else process.env.TRACK_SESSION_SECRET=previous}
+});
