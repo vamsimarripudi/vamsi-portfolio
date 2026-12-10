@@ -1,14 +1,14 @@
 name: Verify cinematic portfolio
 on:
   pull_request:
-    paths: ['shared/founder-thesis.mjs','shared/kravia-charter.mjs','tests/founder-thesis.test.mjs','scripts/verify-founder-thesis.mjs','scripts/prerender-seo.mjs','scripts/verify-seo-build.mjs','public/llms.txt','src/**','public/website-analytics.js','public/website-analytics.css','tests/cinematic-portfolio.test.mjs','tests/welcome-ritual.test.mjs','scripts/verify-cinematic-portfolio.mjs','scripts/verify-compact-footer.mjs','scripts/verify-welcome-ritual.mjs','.github/workflows/verify-cinematic-portfolio.yml']
+    paths: ['shared/founder-thesis.mjs','shared/kravia-charter.mjs','tests/founder-thesis.test.mjs','scripts/verify-founder-thesis.mjs','scripts/prerender-seo.mjs','scripts/verify-seo-build.mjs','public/llms.txt','src/**','public/website-analytics.js','public/website-analytics.css','tests/cinematic-portfolio.test.mjs','tests/welcome-ritual.test.mjs','scripts/verify-cinematic-portfolio.mjs','scripts/verify-compact-footer.mjs','scripts/verify-mobile-page-flow.mjs','tests/portfolio-mobile-page-flow.test.mjs','scripts/verify-welcome-ritual.mjs','.github/workflows/verify-cinematic-portfolio.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   cinematic:
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -19,7 +19,9 @@ jobs:
       - run: node --test tests/cinematic-portfolio.test.mjs tests/welcome-ritual.test.mjs
       - run: npm run build
       - run: npm install --no-save --no-package-lock playwright@1.64.0
-      - run: npx playwright install chromium --with-deps
+      - run: npx playwright install chromium webkit --with-deps
+      - run: node --test tests/portfolio-mobile-page-flow.test.mjs
+      - run: node scripts/verify-mobile-page-flow.mjs
       - run: node scripts/verify-compact-footer.mjs
       - run: node scripts/verify-portfolio-refinement.mjs
       - run: node scripts/verify-cinematic-portfolio.mjs
@@ -40,4 +42,5 @@ jobs:
             screenshots/thesis/
             screenshots/refinement/
             screenshots/footer/
+            screenshots/mobile-flow/
           if-no-files-found: ignore
