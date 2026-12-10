@@ -6,3 +6,5 @@ Dedicated unit/build/browser checks verify the content, no-JavaScript parity, re
 
 ## 4.4 — Corporate Charter
 Fifteen chapters, ninety questions, six Corporate DNA values, manifesto, human-centered enterprise principles, business-impact framework, five-year impact roadmap and corporate responsibility. Public CTO designation and 2026–2031 ₹500 crore ambition retained. Intended outcomes are not achieved results. Shared charter content is included in no-JavaScript and printable versions.
+
+The CTO’s Invitation reuses the verified native modal and fail-safe GSAP lifecycle, with a separate presentation-only tab flag, direct-link bypass, original corporate logo, light/dark styles and privacy coordination. No new network request or analytics is added.
