@@ -2,8 +2,9 @@
 // Official company facts: KRAVIA corporate-content.ts, blob d230833edccff816255aaec97731468b363171f9.
 // Product catalogue and original brand remain sourced from shared/experience.mjs.
 import {COMPANY_SITE,PRODUCTS} from './experience.mjs';
+import {CHARTER_CHAPTERS,CHARTER_QUESTIONS} from './kravia-charter.mjs';
 export const THESIS={
- version:'4.3',date:'10 December 2026',author:'Vamsi Marripudi',
+ version:'4.4',date:'10 December 2026',author:'Vamsi Marripudi',
  legalName:'KRAVIA PRIVATE LIMITED',incorporation:'1 July 2026',
  title:'The KRAVIA Thesis',
  description:'A CTO-led explanation of why KRAVIA exists, its product and AI philosophy, and the strategic direction for 2026–2031.',
@@ -92,9 +93,10 @@ export const CHAPTERS=[
  'A technology product company should gradually distribute decision-making, document ownership and establish clear financial and operational governance. The goal is to create a team that can challenge assumptions, learn from customers and operate responsibly without every routine decision requiring a single leader. These principles express an intended standard, not a certification or claim of completed controls.'
  ],quote:'Trust is earned through consistent behavior, transparent boundaries and accountable operations.'},
  {id:'questions',title:'Ask the CTO',nav:'CTO questions',label:'Reviewed explanatory library',lead:'Direct answers to the questions a company should be able to explain.',paragraphs:[
- 'The questions below cover company identity, strategic purpose, AI, products, economics, competition, growth, governance, engineering and working culture. They explain the CTO’s direction and the published company model, not individualized investment advice or commitments to a specific customer.',
+ 'The questions below cover company identity, strategic purpose, AI, products, economics, competition, growth, governance, engineering, working culture, corporate values, human-centered technology, business impact and corporate responsibility. They explain the CTO’s direction and the published company model, not individualized investment advice or commitments to a specific customer.',
  'The official KRAVIA website and relevant product documentation remain the authoritative sources for current availability, commercial terms and company policies. Use the corporate Conversation Studio for specific business questions.'
- ]}
+ ]},
+ ...CHARTER_CHAPTERS
 ];
 const group=(id,title,items)=>({id,title,items:items.map(([question,answer],index)=>({id:id+'-'+(index+1),question,answer}))});
 export const QUESTION_GROUPS=[
@@ -177,7 +179,8 @@ export const QUESTION_GROUPS=[
  ['How should the company learn?','Review real customer outcomes, incidents, delivery experiences and commercial results. Document the lessons and translate them into product or operational improvements.'],
  ['Are PakkaFollow and Vamsi’s Corner KRAVIA products?','No. They are presented as separate personal initiatives in this portfolio. KRAVIA’s published product ecosystem and corporate enquiries have their own identity and intake.'],
  ['How can someone discuss KRAVIA with the CTO?','Choose the KRAVIA channel in Conversation Studio for the appropriate purpose: product enquiry, demo request, partnership, investor relations, customer support or media. The official company website is the primary corporate source.']
- ])
+ ]),
+ ...CHARTER_QUESTIONS.map(([id,title,items])=>group(id,title,items))
 ];
 export const ALL_QUESTIONS=QUESTION_GROUPS.flatMap(g=>g.items.map(q=>({...q,groupId:g.id,groupTitle:g.title})));
 export function findQuestions(query='',groupId='all'){

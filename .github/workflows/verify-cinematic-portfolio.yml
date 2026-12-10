@@ -1,7 +1,7 @@
 name: Verify cinematic portfolio
 on:
   pull_request:
-    paths: ['shared/founder-thesis.mjs','tests/founder-thesis.test.mjs','scripts/verify-founder-thesis.mjs','scripts/prerender-seo.mjs','scripts/verify-seo-build.mjs','public/llms.txt','src/**','public/website-analytics.js','public/website-analytics.css','tests/cinematic-portfolio.test.mjs','tests/welcome-ritual.test.mjs','scripts/verify-cinematic-portfolio.mjs','scripts/verify-welcome-ritual.mjs','.github/workflows/verify-cinematic-portfolio.yml']
+    paths: ['shared/founder-thesis.mjs','shared/kravia-charter.mjs','tests/founder-thesis.test.mjs','scripts/verify-founder-thesis.mjs','scripts/prerender-seo.mjs','scripts/verify-seo-build.mjs','public/llms.txt','src/**','public/website-analytics.js','public/website-analytics.css','tests/cinematic-portfolio.test.mjs','tests/welcome-ritual.test.mjs','scripts/verify-cinematic-portfolio.mjs','scripts/verify-welcome-ritual.mjs','.github/workflows/verify-cinematic-portfolio.yml']
   workflow_dispatch:
 permissions:
   contents: read

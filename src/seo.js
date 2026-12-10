@@ -19,7 +19,7 @@ export const pageDescriptions = {
   '/resume': 'Web résumé for Vamsi Marripudi, CTO.',
   '/uses': 'Tools Vamsi Marripudi uses for product engineering.',
   '/contact': 'Conversation Studio for personal collaboration, technical conversations and KRAVIA business enquiries.',
-  '/kravia': 'The KRAVIA Thesis by Vamsi Marripudi: company purpose, AI philosophy, independent products, five-year direction for 2026–2031 and 60 CTO questions.',
+  '/kravia': 'The KRAVIA Thesis by Vamsi Marripudi: company purpose, AI philosophy, independent products, corporate values, business impact, 2026–2031 strategy and 90 CTO questions.',
   '/legal': 'Existing public legal notices for Vamsi Marripudi’s portfolio; new policies require separate legal review.',
   '/privacy': 'Privacy Notice for vamsimarripudi.me, including contact-form processing and local browser preferences.',
   '/terms': 'Terms of use for vamsimarripudi.me.',
