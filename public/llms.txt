@@ -17,11 +17,11 @@ Vamsi Marripudi shares work involving product engineering, full-stack developmen
 ## Official primary pages
 - [Home](https://vamsimarripudi.me/): Identity and current professional focus
 - [About](https://vamsimarripudi.me/about): Personal profile of Vamsi Marripudi as a full-stack developer, including engineering approach, stack and current learning
-- [Work](https://vamsimarripudi.me/work): Listed projects and case studies
+- [Work](https://vamsimarripudi.me/work): PakkaFollow and Event Management, the two selected project records
 - [Engineering](https://vamsimarripudi.me/engineering): Engineering approach and areas of practice
 - [Writing](https://vamsimarripudi.me/writing): Published engineering notes
 - [Now](https://vamsimarripudi.me/now): Public snapshot of current work
-- [The KRAVIA Thesis](https://vamsimarripudi.me/kravia): CTO’s perspective, official company purpose, AI and product philosophy, 2026–2031 strategic roadmap, clearly labeled ambitions and 90 company questions, six corporate values, corporate manifesto and intended business-impact framework. Current official company information: https://kraviaprivatelimited.com/. The ₹500 crore valuation ambition is not a current valuation or forecast; the 100-school onboarding ambition is not an achieved customer count.
+- [The KRAVIA Thesis](https://vamsimarripudi.me/kravia): CTO’s perspective, official company purpose, AI and product philosophy, 2026–2031 strategic roadmap, clearly labeled ambitions and 90 company questions, six corporate values, corporate manifesto and intended business-impact framework. VidyaLuma is the only company product showcased here. Current official company information: https://kraviaprivatelimited.com/. The ₹500 crore valuation ambition is not a current valuation or forecast; the 100-school onboarding ambition is not an achieved customer count.
 - [FAQ](https://vamsimarripudi.me/faq): Public answers about work and contact
 - [Contact](https://vamsimarripudi.me/contact): Authorized contact channel
 - [Résumé](https://vamsimarripudi.me/resume): Public web résumé

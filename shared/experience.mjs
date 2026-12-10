@@ -1,6 +1,6 @@
-// Approved corporate public catalogue: corporate repository ad0752e.
+// Approved portfolio showcase: VidyaLuma only. Official corporate catalogue remains independent.
 export const COMPANY_SITE='https://kraviaprivatelimited.com';
-export const PRODUCTS=[{id:'vidyaluma',name:'VidyaLuma',status:'Active',description:'School intelligence and operations platform.'},{id:'nicerole',name:'Nice Role',status:'Public beta',description:'Recruitment operations software.'},{id:'yukta',name:'YUKTA',status:'Coming soon',description:'Healthcare operating platform.'},{id:'vorio',name:'VORIO',status:'Coming soon',description:'Field-service dispatch and execution.'}].map(p=>({...p,href:COMPANY_SITE+'/products/'+p.id}));
+export const PRODUCTS=[{id:'vidyaluma',name:'VidyaLuma',status:'Active',description:'School intelligence and operations platform.'}].map(p=>({...p,href:COMPANY_SITE+'/products/'+p.id}));
 const f=(id,label,type='text',required=true,options=[],max=120)=>({id,label,type,required,options,max});
 const name=f('name','Name','text',true,[],100),email=f('email','Email','email',true,[],254),optionalEmail=f('email','Email (optional)','email',false,[],254),optionalName=f('name','Name or nickname','text',false,[],100),org=f('organisation','Organization','text',true,[],160);
 const detail=(id,label,required=true)=>f(id,label,'textarea',required,[],1000),choice=(id,label,options)=>f(id,label,'select',true,options),link=(id,label)=>f(id,label,'url',false,[],300),product=choice('product','Product',[...PRODUCTS.map(x=>x.name),'Not sure yet']);

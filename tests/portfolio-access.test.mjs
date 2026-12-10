@@ -16,7 +16,7 @@ test('quick navigation and live work are accessible without changing private rou
   assert.match(app,/id="now" className="now-ledger"/);
   assert.match(read('src/components/CinematicHome.jsx'),/Current focus: PakkaFollow/);
   assert.match(app,/In development/);
-  assert.match(app,/Planning · Upcoming product/);
+  assert.match(app,/Engineering · Event Management/);
   assert.match(app,/path="\/track\/\*"/);
 });
 test('color identity and reduced-motion safety are preserved',()=>{

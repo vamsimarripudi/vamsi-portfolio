@@ -44,7 +44,7 @@ try{
  // Actual React navigation: route changes start page visits without a full reload.
  await page.locator('a[href="/work"]').first().click();await page.waitForFunction(()=>location.pathname==='/work');await page.waitForResponse(r=>r.url().endsWith('/api/website/events')&&r.request().postDataJSON()?.path==='/work').catch(()=>{});
  assert.ok(sent.some(r=>r.body?.path==='/work'&&r.body?.journey===journey));
- await page.goto(origin+'/work/nxtwatch');await page.locator('#website-analytics-preferences').waitFor();await page.goto(origin+'/contact');await page.getByRole('button',{name:/Just say hello/}).waitFor();
+ await page.goto(origin+'/work/event-management');await page.locator('#website-analytics-preferences').waitFor();await page.goto(origin+'/contact');await page.getByRole('button',{name:/Just say hello/}).waitFor();
  await page.getByRole('button',{name:/Just say hello/}).click();let form=page.locator('[data-site-contact]');await form.getByLabel('Name or nickname').fill('Private Test Name');await form.getByLabel('Email (optional)').fill('private-test@example.test');await form.locator('textarea[name=message]').fill('This is a private test contact message, never analytics.');await form.getByRole('button',{name:'Review conversation'}).click();await page.locator('.experience-check input').check();form=page.locator('[data-site-contact]');
  const success=page.waitForResponse(r=>r.url().endsWith('/api/website/events')&&r.request().postDataJSON()?.action==='contact_success');await form.getByRole('button',{name:'Send message'}).click();assert.equal((await(await success).json()).accepted,true);assert.equal(contactRequests,1);
  for(const event of sent.filter(x=>x.method==='POST')){const json=JSON.stringify(event.body);assert.ok(!json.includes('Private Test')&&!json.includes('example.test')&&!json.includes('contact message')&&!json.includes('VM-ENQ-TEST'))}
@@ -54,7 +54,7 @@ try{
  // Seed precise synthetic cohorts solely in the test database, leaving the production database untouched.
  const token=n=>n.toString(16).padStart(32,'0'),base=new Date(Date.now()-7200000),data=(i,j,path,action='')=>({v:1,view:token(i),journey:token(j),path,device:j%2?'mobile':'desktop',source:'search',depth:0,activeMs:0,section:'main',action,issue:''});
  for(let j=1;j<=40;j++){
-  await collectWebsite(data(j*10,j,'/'),{sql,secret,now:base});if(j<=30)await collectWebsite(data(j*10+1,j,'/work/nxtwatch'),{sql,secret,now:new Date(+base+1000)});
+  await collectWebsite(data(j*10,j,'/'),{sql,secret,now:base});if(j<=30)await collectWebsite(data(j*10+1,j,'/work/event-management'),{sql,secret,now:new Date(+base+1000)});
   if(j<=20){const contact=data(j*10+2,j,'/contact','contact_start');await collectWebsite(contact,{sql,secret,now:new Date(+base+2000)});if(j<=10)await collectWebsite({...contact,action:'contact_success',depth:90,activeMs:15000},{sql,secret,now:new Date(+base+17000)})}
  }
  const first=new Date(+base+330*60000).toISOString().slice(0,10),last=new Date(Date.now()+330*60000).toISOString().slice(0,10),reportURL=origin+'/track?source=website&range=custom&start='+first+'&end='+last+'&compare=none';
