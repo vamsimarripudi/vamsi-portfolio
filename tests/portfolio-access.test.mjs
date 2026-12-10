@@ -28,3 +28,5 @@ test('color identity and reduced-motion safety are preserved',()=>{
 });
 
 test('mobile navigation is delayed on the hero, swipeable and no longer hamburger based',()=>{assert.ok(app.includes('data-mobile-nav-visible'));assert.ok(app.includes("hero.getBoundingClientRect().bottom"));assert.ok(app.includes('className="mobile-nav-track"'));assert.doesNotMatch(app,/className="menu-button"/);assert.ok(app.includes('aria-label="Get in touch"'));assert.doesNotMatch(app.slice(app.indexOf('function Footer(){'),app.indexOf('const mobileLinks=')),/PublicMotionSettings|Motion preference/)});
+
+test('route-specific footer and dock keys are unique; mobile VM header keeps alternate controls',()=>{assert.ok(app.includes("key={'footer:'+pathname}"));assert.ok(app.includes("key={'visitor-dock:'+pathname}"));assert.doesNotMatch(app,/<Footer key=\{pathname\}/);assert.ok(app.includes('vm:open-command'));assert.ok(app.includes('vm:cycle-theme'))});
