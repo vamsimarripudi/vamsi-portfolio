@@ -1,4 +1,4 @@
-name: Verify consolidated Railway backend
+name: Verify unified portfolio backend
 on:
   pull_request:
     paths:
@@ -6,6 +6,9 @@ on:
       - 'corner/src/server.mjs'
       - 'Dockerfile.unified'
       - 'railway.unified.json'
+      - 'render.yaml'
+      - 'scripts/render-unified-vercel-cutover.mjs'
+      - 'tests/unified-vercel-cutover.test.mjs'
       - 'tests/unified-railway-*.test.mjs'
       - '.github/workflows/verify-unified-railway.yml'
   workflow_dispatch:
@@ -24,7 +27,7 @@ jobs:
       - name: API router and daily maintenance contract tests
         run: |
           npm ci
-          node --test tests/unified-railway-router.test.mjs tests/unified-railway-maintenance.test.mjs
+          node --test tests/unified-railway-router.test.mjs tests/unified-railway-maintenance.test.mjs tests/unified-vercel-cutover.test.mjs
           npm run lint
           npm test
           npm run build
@@ -37,7 +40,7 @@ jobs:
         run: |
           npm --prefix corner install --omit=dev --no-audit --no-fund --package-lock=false
           npm --prefix corner run check
-      - name: Build actual unified Railway Docker image
+      - name: Build actual unified backend Docker image
         run: docker build -f Dockerfile.unified -t vamsi-unified-backend:ci .
       - name: Start isolated disposable container (no real secrets/customer data)
         run: |
@@ -60,6 +63,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://attacker.example' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:44141/api/contact)" = "403"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://vamsimarripudi.me' -H 'Content-Type: application/json' -d '{not-json' http://127.0.0.1:44141/api/contact)" = "400"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:44141/corner/api/admin/settings)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:44141/api/track/feedback)" != "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://attacker.example' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:44141/api/feedback)" = "403"
       - name: Retain log evidence without secrets
         if: always()
         run: |
