@@ -13,7 +13,7 @@ export function renderUnifiedCutover(source,{railwayOrigin,verifiedRailwayMainte
   const candidate={
     ...source,
     rewrites:[
-      ...corner,
+      ...corner.map(route=>({...route,destination:railwayOrigin+route.source})),
       {source:'/api/:path*',destination:railwayOrigin+'/api/:path*'},
       ...other
     ]
