@@ -170,7 +170,7 @@ export default function CinematicHome({projects,profile}){
       <div className="cinematic-content">
         <p className="cinematic-kicker" data-cinema-enter>Hi, I’m Vamsi Marripudi <span/></p>
         <h1 id="cinematic-title" className="hero-title"><span className="cinematic-line"><span>Building useful things,</span></span><span className="cinematic-line"><span>sharing <em>real stories.</em></span></span></h1>
-        <p className="cinematic-intro" data-cinema-enter>A developer, writer and lifelong learner. I build products, write about technology and life, and share what I learn along the way.</p>
+        <p className="cinematic-intro" data-cinema-enter>CTO at KRAVIA, developer, writer and lifelong learner. I build products, write about technology and life, and share what I learn along the way.</p>
         <div className="cinematic-actions" data-cinema-enter>
           <Link className="cinematic-button cinematic-button--primary" to="/work"><FiCode/> View my work <FiArrowRight/></Link>
           <a className="cinematic-button cinematic-button--secondary" href="/corner"><FiBookOpen/> Read at Vamsi’s Corner <FiArrowRight/></a>

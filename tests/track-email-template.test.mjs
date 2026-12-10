@@ -6,8 +6,8 @@ import {emailShell} from '../api/lib/track.js';
 test('reply email brand uses two email-safe columns with role aligned under sender name',()=>{
  const html=emailShell({preheader:'Message received.',body:'<tr><td>Reply body.</td></tr>'});
  assert.match(html,/role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse"/);
- assert.match(html,/<td valign="middle"[^>]*>\s*<strong[^>]*>VM<span[^>]*>\.<\/span><\/strong><\/td><td valign="middle"[^>]*>\s*<div[^>]*>Vamsi Marripudi<\/div><div[^>]*>Founder Engineer<\/div><\/td>/);
- assert.doesNotMatch(html,/<br>\s*Founder Engineer/,'Founder Engineer must not wrap under logo');
+ assert.match(html,/<td valign="middle"[^>]*>\s*<strong[^>]*>VM<span[^>]*>\.<\/span><\/strong><\/td><td valign="middle"[^>]*>\s*<div[^>]*>Vamsi Marripudi<\/div><div[^>]*>CTO<\/div><\/td>/);
+ assert.doesNotMatch(html,/<br>\s*CTO/,'CTO must not wrap under logo');
  assert.match(html,/max-width:620px/,'Email body width remains bounded');
  assert.match(html,/https:\/\/vamsimarripudi\.me\/privacy/,'Existing footer links remain intact');
  assert.match(html,/Reply body\./,'Original user-authored reply body is preserved');

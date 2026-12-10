@@ -4,14 +4,16 @@ import { FiArrowRight, FiMoon, FiSun, FiSunrise, FiX } from 'react-icons/fi';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { MOTION_EVENT, readMotionMode } from './motionPreferences.js';
-import { hasSeenWelcome, localGreeting, rememberWelcome } from './welcomePolicy.js';
+import { hasSeenWelcome, localGreeting, rememberWelcome, rememberKraviaWelcome, shouldShowKraviaWelcome } from './welcomePolicy.js';
+import {INVITATION} from '../../shared/kravia-charter.mjs';
 import './WelcomeRitual.css';
 
 gsap.registerPlugin(SplitText);
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||readMotionMode()==='minimal'||Boolean(navigator.connection?.saveData);
 
-export default function WelcomeRitual(){
-  const [open,setOpen]=useState(()=>!hasSeenWelcome());
+export default function WelcomeRitual({variant='personal'}){
+  const corporate=variant==='kravia',route=corporate?'/kravia':'/';
+  const [open,setOpen]=useState(()=>corporate?shouldShowKraviaWelcome(window.location.hash):!hasSeenWelcome());
   const [greeting]=useState(()=>localGreeting());
   const dialogRef=useRef(null),cardRef=useRef(null),titleRef=useRef(null),actionRef=useRef(null),revealRef=useRef(null);
   const entranceRef=useRef(null),exitRef=useRef(null),closingRef=useRef(false),dragRef=useRef(null),closeTimerRef=useRef(null);
@@ -45,7 +47,7 @@ export default function WelcomeRitual(){
     dialog.dataset.motion=reduced()?'minimal':readMotionMode();
     root.dataset.welcomeActive='true';
     try{dialog.showModal()}catch{delete root.dataset.welcomeActive;return}
-    rememberWelcome();
+    if(corporate)rememberKraviaWelcome();else rememberWelcome();
     titleRef.current?.focus({preventScroll:true});
     return()=>{
       clearTimeout(closeTimerRef.current);closeTimerRef.current=null;
@@ -54,13 +56,13 @@ export default function WelcomeRitual(){
       root.style.removeProperty('--welcome-depth');
       window.dispatchEvent(new Event('vm:welcome-closed'));
       requestAnimationFrame(()=>{
-        if(root.hasAttribute('data-welcome-active')||window.location.pathname!=='/')return;
+        if(root.hasAttribute('data-welcome-active')||window.location.pathname!==route)return;
         const target=previous instanceof HTMLElement&&previous!==document.body&&previous.isConnected&&!dialog.contains(previous)
           ?previous:document.querySelector('#main h1');
         if(target instanceof HTMLElement){if(target.matches('h1')&&!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true})}
       });
     };
-  },[open]);
+  },[open,corporate,route]);
 
   useLayoutEffect(()=>{
     if(!open)return;
@@ -147,20 +149,21 @@ export default function WelcomeRitual(){
   };
   if(!open)return null;
   return createPortal(
-    <dialog ref={dialogRef} className="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-description" aria-modal="true" onCancel={event=>{event.preventDefault();dismiss()}} onKeyDown={handleKeys} onClick={event=>{if(event.target===event.currentTarget)dismiss()}}>
+    <dialog ref={dialogRef} className={corporate?"welcome-dialog kravia-invitation":"welcome-dialog"} aria-labelledby="welcome-title" aria-describedby="welcome-description" aria-modal="true" onCancel={event=>{event.preventDefault();dismiss()}} onKeyDown={handleKeys} onClick={event=>{if(event.target===event.currentTarget)dismiss()}}>
       <div ref={revealRef} className="welcome-reveal" aria-hidden="true"/>
       <div ref={cardRef} className="welcome-card">
         <div className="welcome-reflection" aria-hidden="true"/>
         <button className="welcome-grab" type="button" aria-label="Dismiss welcome sheet" onClick={dismiss} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={resetDrag}><span/></button>
         <button className="welcome-close" type="button" aria-label="Close welcome" onClick={dismiss}><FiX aria-hidden="true"/></button>
         <div className="welcome-inner">
-          <div className="welcome-logo"><img src="/vm-mark.svg" width="58" height="58" alt="Vamsi Marripudi"/></div>
-          <p className="welcome-kicker" data-welcome-enter><span/> A personal space on the internet <span/></p>
-          <div className="welcome-time" data-welcome-enter aria-hidden="true">{greeting.period==='morning'?<FiSunrise/>:greeting.period==='afternoon'?<FiSun/>:<FiMoon/>}</div>
-          <h2 id="welcome-title" ref={titleRef} tabIndex={-1} className="welcome-title"><span>{greeting.text}</span><em>Welcome to my world.</em></h2>
-          <p id="welcome-description" className="welcome-description" data-welcome-enter>A little bit of engineering, a little bit of life, and everything I learn along the way.</p>
-          <button ref={actionRef} type="button" className="welcome-enter" onClick={dismiss}><span>Enter my world</span><FiArrowRight aria-hidden="true"/></button>
-          <p className="welcome-foot" data-welcome-enter>Built with curiosity. Shared with purpose.</p>
+          <div className="welcome-logo">{corporate&&<div className="invitation-orbit" aria-hidden="true"><i/><i/><span/></div>}<img src={corporate?"/brand/kravia-official.png":"/vm-mark.svg"} width="58" height="58" alt={corporate?"KRAVIA PRIVATE LIMITED original logo":"Vamsi Marripudi"}/></div>
+          <p className="welcome-kicker" data-welcome-enter><span/> {corporate?INVITATION.kicker:"A personal space on the internet"} <span/></p>
+          {corporate?<div className="invitation-brand" data-welcome-enter><strong>KRAVIA</strong><small>PRIVATE LIMITED</small></div>:<div className="welcome-time" data-welcome-enter aria-hidden="true">{greeting.period==='morning'?<FiSunrise/>:greeting.period==='afternoon'?<FiSun/>:<FiMoon/>}</div>}
+          <h2 id="welcome-title" ref={titleRef} tabIndex={-1} className="welcome-title"><span>{corporate?INVITATION.title:greeting.text}</span><em>{corporate?INVITATION.emphasis:"Welcome to my world."}</em></h2>
+          <p id="welcome-description" className="welcome-description" data-welcome-enter>{corporate?INVITATION.description:"A little bit of engineering, a little bit of life, and everything I learn along the way."}</p>
+          {corporate&&<p className="invitation-principles" data-welcome-enter>{INVITATION.principles}</p>}
+          <button ref={actionRef} type="button" className="welcome-enter" onClick={dismiss}><span>{corporate?INVITATION.action:"Enter my world"}</span><FiArrowRight aria-hidden="true"/></button>
+          {corporate?<div className="welcome-foot invitation-signature" data-welcome-enter><strong>{INVITATION.name}</strong><small>{INVITATION.role}</small></div>:<p className="welcome-foot" data-welcome-enter>Built with curiosity. Shared with purpose.</p>}
         </div>
       </div>
     </dialog>,document.body

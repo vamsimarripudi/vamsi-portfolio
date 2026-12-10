@@ -2,9 +2,9 @@ export const SITE_URL = 'https://vamsimarripudi.me';
 
 export const SITE_IDENTITY = {
   name: 'Vamsi Marripudi',
-  homeTitle: 'Vamsi Marripudi — Founder Engineer',
+  homeTitle: 'Vamsi Marripudi — CTO',
   homeDescription:
-    'Vamsi Marripudi is a Founder Engineer focused on product engineering, full-stack development, backend systems and building scalable digital products.',
+    'Vamsi Marripudi is CTO at KRAVIA PRIVATE LIMITED, focused on product engineering, full-stack development, backend systems and building scalable digital products.',
 };
 
 export const pageDescriptions = {
@@ -16,10 +16,10 @@ export const pageDescriptions = {
   '/writing': 'Developer notes by Vamsi Marripudi on full-stack engineering, frontend architecture, backend systems, databases, APIs, AI workflows, and lessons learned while building.',
   '/about': 'About Vamsi Marripudi, a full-stack developer building end-to-end web systems across frontend, backend, databases, infrastructure, and AI workflows.',
   '/journey': 'About Vamsi Marripudi, a full-stack developer building end-to-end web systems across frontend, backend, databases, infrastructure, and AI workflows.',
-  '/resume': 'Web résumé for Vamsi Marripudi, Founder Engineer.',
+  '/resume': 'Web résumé for Vamsi Marripudi, CTO.',
   '/uses': 'Tools Vamsi Marripudi uses for product engineering.',
   '/contact': 'Conversation Studio for personal collaboration, technical conversations and KRAVIA business enquiries.',
-  '/kravia': 'Founder’s desk: KRAVIA PRIVATE LIMITED and its public software product ecosystem.',
+  '/kravia': 'The KRAVIA Thesis by Vamsi Marripudi: company purpose, AI philosophy, independent products, corporate values, business impact, 2026–2031 strategy and 90 CTO questions.',
   '/legal': 'Existing public legal notices for Vamsi Marripudi’s portfolio; new policies require separate legal review.',
   '/privacy': 'Privacy Notice for vamsimarripudi.me, including contact-form processing and local browser preferences.',
   '/terms': 'Terms of use for vamsimarripudi.me.',
@@ -51,7 +51,7 @@ export const staticRouteMeta = {
   '/resume': { title: 'Vamsi Marripudi — Résumé', description: pageDescriptions['/resume'] },
   '/uses': { title: 'Vamsi Marripudi — Uses', description: pageDescriptions['/uses'] },
   '/contact': { title: 'Vamsi Marripudi — Conversation Studio', description: pageDescriptions['/contact'] },
-  '/kravia': { title: 'Vamsi Marripudi — KRAVIA Founder’s Desk', description: pageDescriptions['/kravia'] },
+  '/kravia': { title: 'Vamsi Marripudi — The KRAVIA Thesis', description: pageDescriptions['/kravia'] },
   '/legal': { title: 'Vamsi Marripudi — Legal Center', description: pageDescriptions['/legal'], noindex: true },
   '/privacy': { title: 'Vamsi Marripudi — Privacy Notice', description: pageDescriptions['/privacy'] },
   '/terms': { title: 'Vamsi Marripudi — Terms of Use', description: pageDescriptions['/terms'] },
@@ -86,7 +86,7 @@ export function siteStructuredDataForRoute(route = '/') {
     alternateName: 'Vamsi',
     url: SITE_URL + '/',
     description: SITE_IDENTITY.homeDescription,
-    jobTitle: 'Full-stack Developer',
+    jobTitle: 'Chief Technology Officer (CTO)',
     knowsAbout: ['Full-stack development', 'Frontend engineering', 'Backend systems', 'APIs', 'PostgreSQL', 'MongoDB', 'Cloud infrastructure', 'AI application development'],
     sameAs: [
       'https://github.com/vamsimarripudi',
