@@ -1,0 +1,17 @@
+# Unified Render backend migration
+
+Status: prepared on the migration branch; no public traffic or existing data moved by this change.
+
+## Destination
+One Render Singapore Docker web service (Starter, one instance, 10 GB persistent /data disk) from the repository-root Dockerfile.unified. It serves Corner and the existing portfolio API handlers. The Vercel public frontend remains unchanged until verified cutover. Portfolio Neon PostgreSQL remains separate from Corner SQLite and uploaded media. Private legal-case services and unrelated products are excluded.
+
+## Release gates
+1. Review the Render Blueprint plan and costs before approving it. Enter existing production values in Render directly: Corner owner/session, storage, email, backup credentials and flags from Railway; Track Neon, session, mail, cron and configured analytics values from Vercel. Never paste secrets in an issue or chat. Do not assume the old Railway DATABASE_URL is the correct Track database.
+2. Restore the latest *verified* offsite Corner snapshot, using the existing script at repository-root path `corner/scripts/migrate-restore.mjs`. Railway is currently unavailable; the last snapshot may be stale. Do not initialize a replacement production dataset or claim zero loss. Inspect and verify the manifest timestamp, checksum, SQLite integrity, media and owner access before accepting the recovery point. Keep the Railway volume intact.
+3. On the Render shell, run `su -s /bin/sh node -c 'node corner/scripts/migrate-restore.mjs pull'`, then restart Render using the existing boot restore hook. If the snapshot cannot be verified, stop. Do not enable backup writes until restored data is verified. Set CORNER_BACKUP_ENABLED to its approved production setting after restoration, verify an offsite backup and restore rehearsal.
+4. Confirm Corner public feed, media, owner auth, admin rejection and /corner/api/v1/ready. Test the portfolio contact, birthday, Track, EV survey, feedback, analytics and session boundaries with isolated synthetic inputs; validate actual existing Neon connectivity and signed cookies. Then set UNIFIED_BACKEND_CUTOVER_VERIFIED=1 and confirm /api/unified/ready returns 200. Do not send live test notifications without authorization.
+5. Generate a reviewed candidate: `node scripts/render-unified-vercel-cutover.mjs https://ACTUAL-SERVICE.onrender.com > vercel.candidate.json`. Verify both /corner rewrites and all /api traffic, including dynamic Track and feedback routes. The original Vercel API functions remain until routing precedence and parity are verified. Keep cron running on one scheduler only.
+6. After direct service checks, apply the candidate in a separate PR, test the deployed public domain, and retain a rollback to the existing configuration. Verify maintenance and its database idempotency before retiring the Vercel cron and enabling PORTFOLIO_DAILY_MAINTENANCE=1. No overlapping schedules. Remove unused Vercel functions only after complete end-to-end acceptance, with a tested rollback.
+7. Do not delete the Railway service, volume, historical backups or credentials during migration. Keep the migration branch's Render auto-deploy disabled until the cutover is accepted.
+
+The current Blueprint deliberately keeps CORNER_BACKUP_ENABLED=0, UNIFIED_BACKEND_CUTOVER_VERIFIED=0 and PORTFOLIO_DAILY_MAINTENANCE=0. The new origin must not be assigned to production until recovery and verification are completed.
