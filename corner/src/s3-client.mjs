@@ -59,6 +59,14 @@ export class S3Bucket {
   }
   async put(key, body) { const r = await this.request('PUT', key, {body}); await r.body?.cancel().catch(() => {}); }
   async get(key) { return Buffer.from(await (await this.request('GET', key)).arrayBuffer()); }
+  async headSize(key) {
+    const response=await this.request('HEAD',key);
+    const value=response.headers.get('content-length');
+    if(value===null||!/^\d+$/.test(value))throw new Error('Object size unavailable');
+    const size=Number(value);
+    if(!Number.isSafeInteger(size)||size<0)throw new Error('Invalid object size');
+    return size;
+  }
   async delete(key) { const r = await this.request('DELETE', key); await r.body?.cancel().catch(() => {}); }
   async list(prefix) {
     const output = [];

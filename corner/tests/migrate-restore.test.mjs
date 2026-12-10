@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { sha256 } from '../src/s3-client.mjs';
-import { pullLatestSnapshot, restorePendingOnBoot } from '../scripts/migrate-restore.mjs';
+import { inspectSnapshotCapacity, pullLatestSnapshot, restorePendingOnBoot } from '../scripts/migrate-restore.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
@@ -18,6 +18,7 @@ function memoryBucket(){
   return {objects,
     async put(key,body){objects.set(key,Buffer.from(body))},
     async get(key){if(!objects.has(key))throw Error('missing '+key);return Buffer.from(objects.get(key))},
+    async headSize(key){if(!objects.has(key))throw Error('missing object');return objects.get(key).length},
     async list(prefix){return [...objects.keys()].filter(k=>k.startsWith(prefix)).sort()},
   };
 }
@@ -86,4 +87,18 @@ test('a corrupted object is rejected and nothing is left pending',async t=>{
   assert.ok(!fs.existsSync(path.join(target,'restore-pending')));
   assert.ok(!fs.existsSync(path.join(target,'restore-staging')));
   await assert.rejects(pullLatestSnapshot({storage:memoryBucket(),dataDir:target,sha256}),/No complete offsite snapshot/);
+});
+
+test('read-only capacity check ignores incomplete snapshots and accounts for two copies and headroom',async t=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'corner-capacity-'));t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+  const bucket=memoryBucket();
+  await upload(bucket,makeSnapshot(temp,'complete'),'2026-12-06T02-30-00-000Z');
+  await upload(bucket,makeSnapshot(temp,'partial'),'2026-12-07T02-30-00-000Z',{withManifest:false});
+  const target=path.join(temp,'disk');fs.mkdirSync(target);
+  const ample=await inspectSnapshotCapacity({storage:bucket,dataDir:target,freeBytes:500_000_000});
+  assert.equal(ample.snapshot,'backups/2026-12-06T02-30-00-000Z/');
+  assert.equal(ample.requiredFreeBytes,2*ample.snapshotBytes+64*1024*1024);
+  assert.equal(ample.fits,true);assert.equal(ample.checksumsVerified,false);
+  const small=await inspectSnapshotCapacity({storage:bucket,dataDir:target,freeBytes:ample.requiredFreeBytes-1});
+  assert.equal(small.fits,false);assert.deepEqual(fs.readdirSync(target),[]);
 });
