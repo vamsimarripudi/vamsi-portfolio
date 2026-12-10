@@ -23,10 +23,10 @@ function choicePrompt(force=false){
  const eligible=websitePath(location.pathname)&&!location.pathname.startsWith('/corner')&&allowedHost()&&!cookie.vm_track_session&&!cookie.corner_session;
  const decided=cookie[CONSENT_COOKIE]==='allow'||cookie[CONSENT_COOKIE]==='deny';
  let deferred=false;try{deferred=sessionStorage.getItem('vm_site_consent_deferred')==='1'}catch{/* Optional session hint only. */}
- if(!eligible||(!explicit&&(decided||deferred||privacyBlocked()))){consentCard?.remove();consentCard=null;return}
- if(consentCard?.isConnected){if(explicit){const button=consentCard.querySelector('[data-consent-settings]');if(button?.getAttribute('aria-expanded')!=='true')button?.click();button?.focus()}return}
+ if(!eligible||(!explicit&&!consentCard?.dataset.explicit&&(decided||deferred||privacyBlocked()))){consentCard?.remove();consentCard=null;return}
+ if(consentCard?.isConnected){if(explicit){consentCard.dataset.explicit='true';const button=consentCard.querySelector('[data-consent-settings]');if(button?.getAttribute('aria-expanded')!=='true')button?.click();button?.focus()}return}
  if(!document.querySelector('link[data-site-preferences-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/website-analytics.css';link.dataset.sitePreferencesStyle='';document.head.append(link)}
- const card=document.createElement('aside');card.className='website-analytics-consent privacy-lens';
+ const card=document.createElement('aside');card.className='website-analytics-consent privacy-lens';if(explicit)card.dataset.explicit='true';
  card.setAttribute('aria-label','Optional website analytics preference');
  card.innerHTML='<div class="privacy-lens-top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 9v11c0 8-6 13-13 16C13 33 7 28 7 20V9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>PRIVACY LENS</span><button type="button" data-consent-later aria-label="Close privacy preferences">×</button></div>'+
  '<h2>Your space.<br><em>Your privacy.</em></h2><p>Optional analytics help improve the website. They are off unless you choose to allow them.</p>'+
