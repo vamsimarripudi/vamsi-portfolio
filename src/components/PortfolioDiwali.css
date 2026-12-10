@@ -156,12 +156,14 @@
 
 /* Approved final Diwali design: the existing homepage hero fills the complete
    first viewport together with its unchanged header. Limited to 24h DOM. */
-main#main:has(> .portfolio-diwali) > section.hero.hero-identity {
+main#main:has(> .portfolio-diwali) > section.hero.hero-identity,
+#root main#main:has(> .portfolio-diwali) > .cinematic-home > section.hero.hero-identity.cinematic-hero {
   min-height:100svh!important;
   align-content:center;
 }
 @media(max-width:620px){
-  main#main:has(> .portfolio-diwali) > section.hero.hero-identity{
+  main#main:has(> .portfolio-diwali) > section.hero.hero-identity,
+#root main#main:has(> .portfolio-diwali) > .cinematic-home > section.hero.hero-identity.cinematic-hero{
     min-height:100svh!important;
   }
 }
@@ -391,7 +393,8 @@ main#main:has(> .portfolio-diwali) > section.hero.hero-identity {
   .portfolio-diwali__lower-wire{display:none!important}
 }
 @media print {
-  main#main:has(> .portfolio-diwali) > section.hero.hero-identity{
+  main#main:has(> .portfolio-diwali) > section.hero.hero-identity,
+#root main#main:has(> .portfolio-diwali) > .cinematic-home > section.hero.hero-identity.cinematic-hero{
     min-height:auto!important;
   }
 }

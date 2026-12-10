@@ -69,10 +69,12 @@ function useStory(){
 
 function StoryCard(){
   const {state,post}=useStory();
+  const [imageFailed,setImageFailed]=useState(false);
+  const cover=Array.isArray(post?.media)?post.media.find(m=>typeof m.mime_type==='string'&&m.mime_type.startsWith('image/')&&typeof m.storage_key==='string'&&m.storage_key.length>0&&m.storage_key.length<512):null;
   const date=post?.published_at?new Date(post.published_at):null;
   const validDate=date&&!Number.isNaN(date.getTime());
   return <article className="cinematic-story" data-cinema-card>
-    <div className="cinematic-story-art" aria-hidden="true"><span/><FiBookOpen/></div>
+    <div className="cinematic-story-art" aria-hidden="true">{cover&&!imageFailed?<img src={'/corner/media/'+encodeURIComponent(cover.storage_key)} alt="" loading="lazy" decoding="async" onError={()=>setImageFailed(true)}/>:<><span/><FiBookOpen/></>}</div>
     <div className="cinematic-story-copy">
       <span className="cinematic-category">{post?.category||'Published stories'}</span>
       <h3>{post?.title||'A space for real stories.'}</h3>
@@ -105,6 +107,12 @@ function useScene(root,mode){
       layers.forEach(layer=>gsap.to(layer,{yPercent:Number(layer.dataset.depth)*(desktop?26:10),ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:full ? .75 : true}}));
       gsap.to(el.querySelector('.cinematic-content'),{y:desktop?-30:-12,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:true}});
       el.querySelectorAll('[data-cinema-card]').forEach(card=>gsap.fromTo(card,{y:24,opacity:.7},{y:0,opacity:1,duration:.7,ease:'power2.out',scrollTrigger:{trigger:card,start:'top 96%',once:true}}));
+      const counter=el.querySelector('[data-cinema-number]');
+      if(counter){
+        const total=Number(counter.dataset.cinemaNumber);
+        const value={n:0};
+        gsap.to(value,{n:total,duration:full?1.1:.55,ease:'power2.out',onUpdate:()=>{counter.textContent=String(Math.round(value.n))},onComplete:()=>{counter.textContent=String(total)},scrollTrigger:{trigger:counter,start:'top 94%',once:true}});
+      }
       if(full){
         const mist=gsap.to(el.querySelectorAll('.cinematic-mist i'),{xPercent:8,yPercent:-4,duration:9,stagger:1.5,repeat:2,yoyo:true,ease:'sine.inOut',paused:true});
         const light=gsap.to(el.querySelector('.cinematic-sun'),{scale:1.12,duration:7,repeat:2,yoyo:true,ease:'sine.inOut',paused:true});
@@ -120,12 +128,21 @@ function useScene(root,mode){
           const move=e=>{const b=hero.getBoundingClientRect();x(((e.clientX-b.left)/b.width-.5)*18);y(((e.clientY-b.top)/b.height-.5)*12)};
           const reset=()=>{x(0);y(0)};
           hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',reset);
-          pointerCleanup=()=>{hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',reset)};
+          const buttons=Array.from(el.querySelectorAll('.cinematic-button'));
+          const cleanButtons=buttons.map(button=>{
+            const mx=gsap.quickTo(button,'x',{duration:.3,ease:'power3.out'});
+            const my=gsap.quickTo(button,'y',{duration:.3,ease:'power3.out'});
+            const hover=e=>{const b=button.getBoundingClientRect();mx((e.clientX-b.left-b.width/2)*.075);my((e.clientY-b.top-b.height/2)*.12)};
+            const leave=()=>{mx(0);my(0)};
+            button.addEventListener('pointermove',hover,{passive:true});button.addEventListener('pointerleave',leave);
+            return()=>{button.removeEventListener('pointermove',hover);button.removeEventListener('pointerleave',leave)};
+          });
+          pointerCleanup=()=>{hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',reset);cleanButtons.forEach(fn=>fn())};
         }
         return()=>{observer.disconnect();document.removeEventListener('visibilitychange',sync);pointerCleanup();pointerCleanup=()=>{}};
       }
     },el);
-    return()=>{mm.revert();pointerCleanup()};
+    return()=>{mm.revert();pointerCleanup();const counter=el.querySelector('[data-cinema-number]');if(counter)counter.textContent=counter.dataset.cinemaNumber};
   },[root,mode]);
 }
 
@@ -160,7 +177,7 @@ export default function CinematicHome({projects,profile}){
       <MotionControl mode={mode} setMode={setMode}/>
     </section>
     <div className="cinematic-overview" data-cinema-card>
-      <div className="cinematic-metric"><FiCode/><div><strong>{projects.length}</strong><small>Published project records</small></div></div>
+      <div className="cinematic-metric"><FiCode/><div><strong><span className="sr-only">{projects.length}</span><span aria-hidden="true" data-cinema-number={projects.length}>{projects.length}</span></strong><small>Published project records</small></div></div>
       <a href="/corner" className="cinematic-metric"><FiBookOpen/><div><strong>Stories</strong><small>Vamsi’s Corner</small></div></a>
       <Link to="/now" className="cinematic-metric"><FiZap/><div><strong>Building</strong><small>Current focus: PakkaFollow</small></div></Link>
       <div className="cinematic-metric"><FiHeart/><div><strong>A lot more</strong><small>To learn, build and share</small></div></div>

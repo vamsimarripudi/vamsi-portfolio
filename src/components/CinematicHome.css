@@ -98,3 +98,8 @@
 @media(max-width:440px){#root .cinematic-home .hero.cinematic-hero{min-height:clamp(630px,calc(100svh - 70px),850px)}.cinematic-actions{display:grid;grid-template-columns:1fr;margin-top:1rem;gap:.5rem}.cinematic-social{margin-top:.25rem}.cinematic-chapters{grid-template-columns:1fr}.cinematic-story{grid-template-columns:1fr}.cinematic-story-art{min-height:138px}.cinematic-story-copy{padding:.4rem}.cinematic-metric{padding:.85rem .65rem;gap:.55rem}.cinematic-metric svg{width:22px;height:22px}.cinematic-metric strong{font-size:.9rem}.cinematic-metric small{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){.cinematic-home *,.cinematic-home *:before,.cinematic-home *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.cinematic-home [data-depth],.cinematic-content,.cinematic-line>span,.cinematic-home [data-cinema-card]{transform:none!important;opacity:1!important}}
 :root[data-portfolio-motion=minimal] .cinematic-home *,:root[data-portfolio-motion=minimal] .cinematic-home *:before{animation:none!important;transition:none!important}
+
+.cinematic-story-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+#root .cinematic-motion-control select{font-size:1rem}
+.cinematic-metric[data-cinema-card]{font-variant-numeric:tabular-nums}
+@media(max-width:360px){.cinematic-scroll span{display:none}.cinematic-button{font-size:.8rem}.cinematic-kicker{font-size:.7rem}.cinematic-kicker span{width:26px}}
