@@ -44,6 +44,8 @@ try{
   assert.equal(await page.locator('.command-dialog').count(),0,'Command menu cannot open behind modal');
   await page.waitForTimeout(1700);
   assert.match(await dialog(page).evaluate(el=>getComputedStyle(el,'::backdrop').backdropFilter),/blur\(/);
+  assert.ok(await page.locator('.welcome-card').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'No animated horizontal overflow '+width);
+  assert.ok(await page.locator('.welcome-inner').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Welcome content fits horizontally '+width);
   const bounds=await page.locator('.welcome-card').boundingBox();
   assert.ok(bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=height+1,'Card fits '+width);
   await page.screenshot({path:'screenshots/welcome/welcome-'+width+'.png',animations:'disabled'});

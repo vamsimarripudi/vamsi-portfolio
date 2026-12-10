@@ -96,3 +96,14 @@ html{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){#root .mobile-quick-nav,#root .visitor-routes-compact *{animation:none!important;transition:none!important}}
 html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!important}
 @media print{#root :is(.mobile-quick-nav,.polished-footer,.polished-header,.experience-dock){display:none!important}}
+
+/* Keep icon controls available even on the smallest supported phone. */
+#root:has([data-public-portfolio-marker]) .site-header.polished-header .header-contact{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;font-size:inherit}
+#root .polished-footer .footer-column a,#root .polished-footer .footer-bottom nav a{min-height:44px}
+/* The consent panel stays a working opt-in/withdrawal surface, not a promotional element. */
+#root .polished-footer .website-preferences{width:fit-content;max-width:100%;margin:0;background:var(--surface-raised,var(--surface));color:var(--ink);border-color:var(--line);border-radius:10px}
+#root .polished-footer .website-preferences summary{min-height:44px;cursor:pointer}
+#root .polished-footer .website-preferences p{color:var(--muted)!important}
+#root .polished-footer .website-preferences button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#root .polished-footer .website-preferences summary span{border-color:var(--line)}
+@media(max-width:840px){#root .polished-footer .footer-column a,#root .polished-footer .footer-bottom nav a{min-height:40px}}

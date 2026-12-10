@@ -63,3 +63,5 @@ html[data-welcome-active] .website-analytics-consent{display:none!important}
 html[data-welcome-active] .website-analytics-consent,html[data-experience-modal] .website-analytics-consent{display:none!important}
 @media(max-width:600px){.website-analytics-consent.privacy-lens{width:auto;left:12px;right:12px;bottom:max(148px,calc(137px + env(safe-area-inset-bottom)));max-height:calc(100dvh - 170px);padding:14px}}
 @media(prefers-reduced-motion:reduce){.website-analytics-consent.privacy-lens,.privacy-lens *{animation:none!important;transition:none!important}}html[data-portfolio-motion=minimal] .privacy-lens,html[data-portfolio-motion=minimal] .privacy-lens *{animation:none!important;transition:none!important}
+
+@media(max-width:840px){html:not([data-mobile-nav-visible]) .website-analytics-consent.privacy-lens{bottom:calc(77px + env(safe-area-inset-bottom));max-height:calc(100dvh - 100px)}html[data-mobile-nav-visible] .website-analytics-consent.privacy-lens{bottom:calc(140px + env(safe-area-inset-bottom));max-height:calc(100dvh - 160px)}}
