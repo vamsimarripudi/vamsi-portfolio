@@ -17,7 +17,7 @@ test('welcome is presentation-only once per tab, including storage failures',()=
 });
 test('welcome uses top layer, GSAP split text and independent consent coordination',()=>{
  const app=read('src/App.jsx'),component=read('src/components/WelcomeRitual.jsx'),css=read('src/components/WelcomeRitual.css'),analytics=read('public/website-analytics.js');
- assert.ok(app.includes("{pathname==='/'&&<WelcomeRitual/>}"));
+ assert.ok(app.includes("{pathname==='/'&&<WelcomeRitual key=\"personal-welcome\"/>}"));
  for(const term of ['createPortal','showModal()','dialog.close()','SplitText.create','gsap.timeline','prefers-reduced-motion','aria-modal="true"','onCancel','pointercancel','vm:welcome-closed','/vm-mark.svg','rememberWelcome()'])assert.ok(component.toLowerCase().includes(term.toLowerCase()),term);
  for(const term of ['::backdrop','blur(18px)','@media(max-width:840px)','prefers-reduced-motion:reduce','data-welcome-active','max-height:100%','overflow:auto'])assert.ok(css.includes(term),term);
  assert.ok(analytics.includes("hasAttribute('data-welcome-active')"));

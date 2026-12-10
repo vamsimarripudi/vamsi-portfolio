@@ -20,15 +20,20 @@ try{
   await page.getByRole('heading',{name:'Fixture: published story'}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Read story'}).getAttribute('href'),'/corner/post/fixture-published-story');
   // Exercise the actual header controls, then close the dialog before screenshots.
-  const search=page.getByRole('button',{name:'Open command menu'});
-  assert.ok(await search.isVisible(),'search is reachable at '+viewport.width);
-  await search.click();
+  const consent=page.getByRole('button',{name:'Keep off',exact:true});
+  if(await consent.isVisible())await consent.click();
+  if(viewport.width<=840){
+   assert.equal(await page.locator('.liquid-header .header-actions').isVisible(),false);
+   await page.getByRole('button',{name:'Visitor controls'}).click();
+   assert.ok(await page.locator('.experience-dock-menu').getByRole('button',{name:'Change theme'}).isVisible());
+   await page.locator('.experience-dock-menu').getByRole('button',{name:'Search website'}).click();
+  }else{
+   const search=page.getByRole('button',{name:'Open command menu'});assert.ok(await search.isVisible());
+   assert.ok(await page.getByRole('button',{name:/Theme:/}).isVisible());await search.click();
+  }
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({state:'hidden'});
-  assert.ok(await page.getByRole('button',{name:/Theme:/}).isVisible());
-  const consent=page.getByRole('button',{name:'Keep off',exact:true});
-  if(await consent.isVisible())await consent.click();
   await page.locator('.cinematic-landscape.has-photo').waitFor();
   assert.ok(await page.locator('.cinematic-photo').evaluate(img=>img.complete&&img.naturalWidth===889));
   await page.waitForTimeout(1250);
