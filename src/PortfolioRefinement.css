@@ -54,7 +54,7 @@ html{overflow-x:clip}
 #root:has([data-public-portfolio-marker]) .site-footer.signature-footer,#root .site-footer.signature-footer{display:block!important;width:min(calc(100% - 3rem),var(--max));margin:clamp(1rem,2vw,1.5rem) auto 0;padding:10px 0 12px;background:transparent;border-top:1px solid var(--line);color:var(--ink)}
 #root .signature-footer>.footer-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem 1.3rem;align-items:start;margin:0;padding:.55rem 0 .9rem;border-bottom:1px solid var(--line)}
 #root .signature-footer>.footer-directory[hidden]{display:none!important}
-#root .signature-footer .footer-column{display:block;width:auto;order:0;margin:0;padding:0;border:0;min-width:0}
+#root .signature-footer .footer-column{display:block;width:auto;order:0;grid-row:auto;grid-column:auto;margin:0;padding:0;border:0;min-width:0}
 #root .signature-footer .footer-column>strong{display:block;color:var(--portfolio-accent-text,var(--accent));font-size:.72rem;font-weight:650;letter-spacing:.055em;text-transform:uppercase;margin:0 0 .25rem}
 #root .signature-footer .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .65rem}
 #root .signature-footer .footer-links a,#root .signature-footer .footer-bottom nav a{display:inline-flex;align-items:center;color:var(--muted);font-size:.8rem;line-height:1.45;min-height:30px;min-width:0;padding:.15rem 0;overflow-wrap:anywhere;text-decoration:none}
@@ -79,7 +79,7 @@ html{overflow-x:clip}
 #root .signature-footer .footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .6rem;margin-top:5px;padding-top:5px;border-top:1px solid var(--line);min-width:0}
 #root .signature-footer .footer-copyright{display:block;width:auto;max-width:100%;margin:0;color:var(--muted);font-size:.72rem;line-height:1.5}
 #root .signature-footer .footer-bottom nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 .65rem;order:0;width:auto;margin:0;padding:0;border:0;min-width:0}
-#root .signature-footer .site-preferences-slot{grid-column:1/-1;width:100%;min-width:0;margin:0}
+#root .signature-footer .site-preferences-slot{grid-row:auto;grid-column:1/-1;width:100%;min-width:0;margin:0}
 #root .signature-footer .site-preferences-slot:empty{display:none}
 #root .signature-footer :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #root .mobile-quick-nav[hidden]{display:none!important}
@@ -133,3 +133,6 @@ html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!im
 /* Mobile contact lives in the swipeable bottom navigation and visitor dock, not an empty header tile. */
 @media(max-width:840px){#root .site-header.polished-header .header-contact,#root:has([data-public-portfolio-marker]) .site-header.polished-header .header-contact{display:none!important}}
 @media print{#root .portfolio-page-flow{display:block}}
+
+/* Leave room for sticky navigation when jumping to expanded footer links. */
+@media(max-width:840px){#root .signature-footer .footer-directory,#root .signature-footer .footer-links a,#root .signature-footer .site-preferences-slot{scroll-margin-block:90px 150px}}
