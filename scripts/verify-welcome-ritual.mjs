@@ -66,7 +66,16 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('.hero-title').waitFor();
   assert.equal(await page.locator('.welcome-dialog').count(),0,'Same tab reload does not repeat welcome');
-  assert.ok(await page.getByRole('button',{name:'Open command menu'}).isVisible());
+  // Mobile header is deliberately logo-only; the existing command palette
+  // remains reachable through the visitor controls after the welcome closes.
+  if(width<=840){
+   const dock=page.getByRole('button',{name:'Visitor controls',exact:true});await dock.waitFor();await dock.click();
+   const search=page.locator('.experience-dock-menu').getByRole('button',{name:'Open command menu',exact:true});
+   await search.waitFor();await search.click();await page.locator('.command-dialog').waitFor();
+   await page.keyboard.press('Escape');await page.locator('.command-dialog').waitFor({state:'hidden'});
+  }else{
+   assert.ok(await page.locator('.site-header').getByRole('button',{name:'Open command menu',exact:true}).isVisible());
+  }
   assert.equal(errors.length,0,errors.join('\n'));
   await context.close();
  }
