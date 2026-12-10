@@ -14,7 +14,7 @@ test('quick navigation and live work are accessible without changing private rou
   assert.match(app,/function MobileQuickNav\(\)/);
   assert.match(app,/aria-label="Quick navigation"/);
   assert.match(app,/id="now" className="now-ledger"/);
-  assert.match(app,/Current focus: PakkaFollow/);
+  assert.match(read('src/components/CinematicHome.jsx'),/Current focus: PakkaFollow/);
   assert.match(app,/In development/);
   assert.match(app,/Planning · Upcoming product/);
   assert.match(app,/path="\/track\/\*"/);
