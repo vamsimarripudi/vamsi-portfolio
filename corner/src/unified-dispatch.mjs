@@ -16,6 +16,8 @@ const exact = Object.freeze({
   '/api/track/cron/followups': { module: '../../api/track/cron/followups.js' },
   '/api/ev-survey': { module: '../../api/track/metrics.js', forcedQuery: { view: 'ev-public' } },
   '/api/website/events': { module: '../../api/track/metrics.js', forcedQuery: { view: 'site-events' } },
+  '/api/feedback': { module: '../../api/track/metrics.js', forcedQuery: { view: 'feedback-public' } },
+  '/api/track/feedback': { module: '../../api/track/metrics.js', forcedQuery: { view: 'feedback-private' } },
 });
 
 export function resolvePortfolioRoute(pathname) {
