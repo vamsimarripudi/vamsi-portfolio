@@ -23,7 +23,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},timezoneId:'Asia/Kolkata',reducedMotion:'no-preference',hasTouch:width<841,isMobile:width<841,deviceScaleFactor:1});
   await context.addInitScript(t=>localStorage.setItem('theme',t),theme);
   const {page,errors,events}=await fixture(context);
-  await page.clock.setFixedTime(new Date(Date.UTC(2026,11,10,hour,0,0)));
+  await page.clock.install({time:new Date(Date.UTC(2026,11,10,hour,0,0))});
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
   await dialog(page).waitFor();
   assert.equal(await dialog(page).evaluate(el=>el.matches(':modal')),true);
@@ -68,7 +68,7 @@ try{
   assert.equal(errors.length,0,errors.join('\n'));
   await context.close();
  }
- for(const mode of ['reduced','minimal','balanced','zoom','short']){
+ for(const mode of ['reduced','minimal','balanced','zoom','short','frozen-clock']){
   const context=await browser.newContext({viewport:{width:mode==='short'?390:320,height:mode==='short'?360:640},reducedMotion:mode==='reduced'||mode==='zoom'?'reduce':'no-preference',bypassCSP:mode==='zoom'});
   if(mode==='minimal'||mode==='balanced')await context.addInitScript(m=>localStorage.setItem('portfolio-motion',m),mode);
   const {page,errors}=await fixture(context);
@@ -79,6 +79,7 @@ try{
   await page.goto(origin+'/writing/building-for-changing-context',{waitUntil:'domcontentloaded'});
   await page.locator('main h1').waitFor();
   assert.equal(await page.locator('.welcome-dialog').count(),0,'Direct article link never opens welcome');
+  if(mode==='frozen-clock')await page.clock.setFixedTime(new Date('2026-12-10T08:00:00Z'));
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
   await dialog(page).waitFor();
   if(mode==='zoom')await page.addStyleTag({content:'html{font-size:200%!important}'});

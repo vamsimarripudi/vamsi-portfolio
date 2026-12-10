@@ -14,21 +14,25 @@ export default function WelcomeRitual(){
   const [open,setOpen]=useState(()=>!hasSeenWelcome());
   const [greeting]=useState(()=>localGreeting());
   const dialogRef=useRef(null),cardRef=useRef(null),titleRef=useRef(null),actionRef=useRef(null),revealRef=useRef(null);
-  const entranceRef=useRef(null),exitRef=useRef(null),closingRef=useRef(false),dragRef=useRef(null);
-  const finish=useCallback(()=>setOpen(false),[]);
+  const entranceRef=useRef(null),exitRef=useRef(null),closingRef=useRef(false),dragRef=useRef(null),closeTimerRef=useRef(null);
+  const finish=useCallback(()=>{clearTimeout(closeTimerRef.current);closeTimerRef.current=null;setOpen(false)},[]);
   const dismiss=useCallback(()=>{
     const dialog=dialogRef.current,card=cardRef.current;
     if(!dialog?.open||closingRef.current)return;
     closingRef.current=true;
     if(reduced()){finish();return}
-    entranceRef.current?.progress(1).kill();
     dialog.dataset.phase='closing';
     const full=readMotionMode()==='cinematic';
     const duration=full ? .48 : .24;
-    exitRef.current=gsap.timeline({onComplete:finish,defaults:{duration,ease:'power2.inOut'}})
-      .to(card,{scale:.93,y:12,opacity:0,clipPath:full?'circle(0% at 50% 50%)':'inset(0% round 24px)'},0)
-      .to(revealRef.current,{'--welcome-opening':'150vmax',opacity:0},0)
-      .to(document.documentElement,{'--welcome-depth':1},0);
+    // Dismissal is never contingent on the animation engine or its clock.
+    closeTimerRef.current=window.setTimeout(finish,duration*1000+140);
+    try{
+      entranceRef.current?.progress(1).kill();
+      exitRef.current=gsap.timeline({onComplete:finish,defaults:{duration,ease:'power2.inOut'}})
+        .to(card,{scale:.93,y:12,opacity:0,clipPath:full?'circle(0% at 50% 50%)':'inset(0% round 24px)'},0)
+        .to(revealRef.current,{'--welcome-opening':'150vmax',opacity:0},0)
+        .to(document.documentElement,{'--welcome-depth':1},0);
+    }catch{finish()}
   },[finish]);
 
   useLayoutEffect(()=>{
@@ -44,6 +48,7 @@ export default function WelcomeRitual(){
     rememberWelcome();
     titleRef.current?.focus({preventScroll:true});
     return()=>{
+      clearTimeout(closeTimerRef.current);closeTimerRef.current=null;
       if(dialog.open)dialog.close();
       delete root.dataset.welcomeActive;
       root.style.removeProperty('--welcome-depth');

@@ -24,3 +24,10 @@ test('welcome uses top layer, GSAP split text and independent consent coordinati
  assert.ok(analytics.includes("addEventListener('vm:welcome-closed',choicePrompt)"));
  assert.doesNotMatch(component,/fetch\(|sendBeacon\(|new Audio\(|document\.cookie/);
 });
+
+test('dismissal cannot get stuck if an animation clock is stalled',()=>{
+ const source=read('src/components/WelcomeRitual.jsx');
+ assert.ok(source.includes('window.setTimeout(finish,duration*1000+140)'));
+ assert.ok(source.includes('clearTimeout(closeTimerRef.current)'));
+ assert.ok(source.includes('catch{finish()}'));
+});
