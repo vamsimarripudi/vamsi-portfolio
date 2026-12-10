@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { createEmailEvent, createEnquiry, handleBirthdayLink } from './lib/track.js';
+import { createEmailEvent, createEnquiry, handleBirthdayLink, assertSameOrigin, TrackError } from './lib/track.js';
+import { validateConversation } from '../shared/experience.mjs';
+import { submitCorporate } from '../server/corporate-conversation.js';
 
 const DEFAULT_RECIPIENT = 'connect@vamsimarripudi.me';
 const SITE_URL = 'https://vamsimarripudi.me';
@@ -131,6 +133,17 @@ export default async function handler(req, res) {
 
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return res.status(400).json({ ok: false, message: 'Please check the form and try again.' }); }
+  let modern=null;
+  if (body && Object.hasOwn(body,'schemaVersion')) {
+    try{assertSameOrigin(req)}catch(error){return res.status(error instanceof TrackError?error.status:403).json({ok:false,message:'Request origin was not accepted.'})}
+    modern=validateConversation(body);
+    if(!modern.ok)return res.status(422).json({ok:false,errors:modern.errors,message:'Please check the conversation details.'});
+    if(modern.spec.channel==='kravia'){
+      if(!takeRateLimitSlot('kravia:'+getClientKey(req)))return res.status(429).json({ok:false,message:'Please wait before sending another enquiry.'});
+      return submitCorporate(req,res,modern);
+    }
+    body={name:modern.name,email:modern.email,reason:modern.reason,message:modern.message,company:''};
+  }
   const rawName = clean(body.name);
   const rawEmail = clean(body.email);
   const rawReason = clean(body.reason);
@@ -138,7 +151,7 @@ export default async function handler(req, res) {
   const company = clean(body.company);
 
   if (company) return res.status(200).json({ ok: true });
-  if (!rawName || rawName.length > 100 || !isEmail(rawEmail) || !rawReason || rawReason.length > 100 || rawMessage.length < 12 || rawMessage.length > 2000) {
+  if (!rawName || rawName.length > 100 || (!isEmail(rawEmail) && !(modern && !rawEmail && ['hello','corner'].includes(modern.spec.id))) || !rawReason || rawReason.length > 100 || rawMessage.length < (modern ? 3 : 12) || rawMessage.length > 2000) {
     return res.status(400).json({ ok: false, message: 'Please check the highlighted fields and try again.' });
   }
 
@@ -167,11 +180,11 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('contact.tracker_record.failed', { referenceId: entry.referenceId, code: error?.code || 'UNKNOWN' });
   }
-  if (entry.reason.startsWith('PakkaFollow ') && !trackerEnquiry) {
-    return res.status(503).json({ ok: false, message: 'The PakkaFollow support queue is temporarily unavailable. Please try later or email connect@vamsimarripudi.me.' });
+  if ((modern || entry.reason.startsWith('PakkaFollow ')) && !trackerEnquiry) {
+    return res.status(503).json({ ok: false, message: 'The enquiry queue is temporarily unavailable. Please try later or email connect@vamsimarripudi.me.' });
   }
   try {
-    const ownerEmailId = await sendEmail({ apiKey, from, to: recipient, replyTo: entry.email, email: ownerEmail(entry), tags: [{ name: 'type', value: 'contact-owner' }, { name: 'intent', value: entry.reason.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) }, { name: 'reference', value: entry.referenceId }] });
+    const ownerEmailId = await sendEmail({ apiKey, from, to: recipient, replyTo: entry.email || undefined, email: ownerEmail(entry), tags: [{ name: 'type', value: 'contact-owner' }, { name: 'intent', value: entry.reason.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) }, { name: 'reference', value: entry.referenceId }] });
     console.info('contact.owner_email.sent', { referenceId: entry.referenceId, providerMessageId: ownerEmailId });
     if (trackerEnquiry) await createEmailEvent({ enquiryId: trackerEnquiry.id, providerMessageId: ownerEmailId, emailType: 'owner_notification', recipient, status: 'SENT' });
   } catch (error) {
@@ -180,7 +193,7 @@ export default async function handler(req, res) {
   }
 
   let confirmationSent = false;
-  try {
+  if(entry.email)try {
     const confirmationEmailId = await sendEmail({ apiKey, from, to: entry.email, replyTo: recipient, email: confirmationEmail(entry), tags: [{ name: 'type', value: 'contact-confirmation' }, { name: 'intent', value: entry.reason.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50) }, { name: 'reference', value: entry.referenceId }] });
     confirmationSent = true;
     console.info('contact.confirmation.sent', { referenceId: entry.referenceId, providerMessageId: confirmationEmailId });
@@ -191,5 +204,5 @@ export default async function handler(req, res) {
   }
 
   submissions.set(key, { createdAt: Date.now(), referenceId: entry.referenceId, confirmationSent });
-  return res.status(200).json({ ok: true, referenceId: entry.referenceId, confirmationSent, message: confirmationSent ? 'Your enquiry has been received. A confirmation is on its way.' : 'Your enquiry has been received. Vamsi will reply directly to the email address you provided.' });
+  return res.status(200).json({ ok: true, referenceId: entry.referenceId, confirmationSent, message: !entry.email ? 'Your note has been received. No email reply was requested.' : confirmationSent ? 'Your enquiry has been received. A confirmation is on its way.' : 'Your enquiry has been received. Vamsi will reply directly to the email address you provided.' });
 }

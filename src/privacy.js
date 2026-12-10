@@ -2,8 +2,8 @@ export const PRIVACY = {
   operator: 'Vamsi Marripudi',
   contactEmail: 'connect@vamsimarripudi.me',
   siteUrl: 'https://vamsimarripudi.me',
-  lastUpdated: '25 October 2026',
-  version: '1.4',
+  lastUpdated: '10 December 2026',
+  version: '1.5',
 };
 
 export const privacySections = [
@@ -13,7 +13,7 @@ export const privacySections = [
   },
   {
     title: 'Information provided through contact',
-    body: 'The contact form asks for your name, email address, enquiry type, and message. It also creates a reference ID and records the time of submission. If you email directly, the information in that email is handled for the same communication purpose.',
+    body: 'Conversation Studio requests details relevant to the selected purpose. Personal greetings and Corner messages can omit name and email. Other personal and business conversations request contact details and relevant project or organization context. KRAVIA business enquiries are sent to the company’s official intake, not the personal tracker. It also creates a reference ID and records the time of submission. If you email directly, the information in that email is handled for the same communication purpose.',
   },
   {
     title: 'Why it is used',
@@ -21,7 +21,7 @@ export const privacySections = [
   },
   {
     title: 'Service providers',
-    body: 'The site is hosted on Vercel. Contact-form email delivery uses Resend, and the private Enquiry Tracker stores contact records in Neon PostgreSQL. Messages are delivered to Vamsi’s enquiry mailbox. These providers process only the information needed to host the site, deliver the message, and operate the relevant service. Their own privacy notices apply to their services.',
+    body: 'The site is hosted on Vercel. Contact-form email delivery uses Resend, and the private Enquiry Tracker stores contact records in Neon PostgreSQL. Personal messages are delivered to Vamsi’s enquiry mailbox. Company enquiries are transferred to KRAVIA’s separately operated intake only after the visitor acknowledges the relevant notice. These providers process only the information needed to host the site, deliver the message, and operate the relevant service. Their own privacy notices apply to their services.',
   },
   {
     title: 'Electric vehicle research interviews',

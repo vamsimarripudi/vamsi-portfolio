@@ -14,6 +14,7 @@ export default async function handler(req, res) {
     const enquiries = await sql`SELECT * FROM track_enquiries WHERE reference_id = ${referenceId} LIMIT 1`;
     const enquiry = enquiries[0];
     if (!enquiry || enquiry.status === 'ERASED') throw new TrackError(404, 'Enquiry not found.', 'ENQUIRY_NOT_FOUND');
+    if (!enquiry.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiry.email)) throw new TrackError(400, 'This enquiry has no reply email.', 'REPLY_UNAVAILABLE');
     const subject = cleanText(req.body?.subject, 180) || `Re: ${enquiry.reference_id} — ${enquiry.intent}`;
     let providerMessageId;
     try {

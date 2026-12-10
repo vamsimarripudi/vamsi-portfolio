@@ -15,7 +15,7 @@ const replaceMeta = (html, attribute, value) => html.replace(
 // provides factual HTML text to accessibility tools and static HTTP readers.
 const publicNav = [
   ['Home', '/'], ['About', '/about'], ['Work', '/work'],
-  ['Engineering', '/engineering'], ['FAQ', '/faq'], ['Contact', '/contact']
+  ['Engineering', '/engineering'], ['KRAVIA','/kravia'], ['FAQ', '/faq'], ['Contact', '/contact']
 ];
 function noScriptContent(route, meta) {
   if (meta.noindex) return '';
