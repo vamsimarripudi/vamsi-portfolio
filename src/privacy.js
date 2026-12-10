@@ -2,8 +2,8 @@ export const PRIVACY = {
   operator: 'Vamsi Marripudi',
   contactEmail: 'connect@vamsimarripudi.me',
   siteUrl: 'https://vamsimarripudi.me',
-  lastUpdated: '25 October 2026',
-  version: '1.4',
+  lastUpdated: '10 December 2026',
+  version: '1.5',
 };
 
 export const privacySections = [
@@ -13,7 +13,7 @@ export const privacySections = [
   },
   {
     title: 'Information provided through contact',
-    body: 'The contact form asks for your name, email address, enquiry type, and message. It also creates a reference ID and records the time of submission. If you email directly, the information in that email is handled for the same communication purpose.',
+    body: 'Conversation Studio requests details relevant to the selected purpose. Personal greetings and Corner messages can omit name and email. Other personal and business conversations request contact details and relevant project or organization context. KRAVIA business enquiries are sent to the company’s official intake, not the personal tracker. It also creates a reference ID and records the time of submission. If you email directly, the information in that email is handled for the same communication purpose.',
   },
   {
     title: 'Why it is used',
@@ -21,7 +21,7 @@ export const privacySections = [
   },
   {
     title: 'Service providers',
-    body: 'The site is hosted on Vercel. Contact-form email delivery uses Resend, and the private Enquiry Tracker stores contact records in Neon PostgreSQL. Messages are delivered to Vamsi’s enquiry mailbox. These providers process only the information needed to host the site, deliver the message, and operate the relevant service. Their own privacy notices apply to their services.',
+    body: 'The site is hosted on Vercel. Contact-form email delivery uses Resend, and the private Enquiry Tracker stores contact records in Neon PostgreSQL. Personal messages are delivered to Vamsi’s enquiry mailbox. Company enquiries are transferred to KRAVIA’s separately operated intake only after the visitor acknowledges the relevant notice. These providers process only the information needed to host the site, deliver the message, and operate the relevant service. Their own privacy notices apply to their services.',
   },
   {
     title: 'Electric vehicle research interviews',
@@ -30,6 +30,10 @@ export const privacySections = [
   {
     title: 'Optional website analytics and local preferences',
     body: 'Website analytics is optional and off until you allow it in the footer. It measures allowlisted public pages, broad source and device groups, coarse scroll depth, visible active time, selected contact-flow success/failure and resume/profile link clicks. A random short-lived tab identifier groups public visits; it is HMAC-protected before storage in the existing Neon database. Names, form values, comments, search terms, URL queries, raw referrers, precise location and screen recordings are not included. Nothing in this first-party source is sent to Google. Browser Do Not Track and Global Privacy Control disable collection; private /track, account and admin routes are excluded. Your theme preference and optional Signal Runner score remain browser-local. Website consent is separate from existing Corner reading preferences.',
+  },
+  {
+    title: 'Voluntary website feedback',
+    body: 'Feedback Studio accepts voluntary category-specific feedback, anonymously by default. Names and reply emails are optional. If selected, it can include the public page path and a broad viewport category; bug reports may include a voluntarily attached JPEG screenshot. Do not include personal or sensitive information in screenshots or comments. Feedback is stored separately in the owner-only portfolio database for up to 12 months, with short-lived pseudonymous abuse-control records. It is not analytics consent or a public post. A reply is possible only if you supply an email. You can request deletion using the feedback reference and the privacy contact below.',
   },
   {
     title: 'Retention',

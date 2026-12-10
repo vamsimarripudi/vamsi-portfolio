@@ -45,8 +45,9 @@ test('printed final-page gradient is conditional on remaining space and never ad
 });
 test('original legal body text and missing term dates remain unmodified by PDF data source',()=>{
  assert.equal(termsSections.length,5);
- assert.equal(privacySections.length,10);
- assert.equal(PRIVACY.lastUpdated,'25 October 2026');
+ assert.equal(privacySections.length,11);
+ assert.equal(PRIVACY.lastUpdated,'10 December 2026');
+ assert.ok(privacySections.some(x=>x.title==='Voluntary website feedback'));
  assert.ok(termsSections.some(([title])=>title==='Using this site'));
 });
 test('touch and in-app browser always open a real PDF; desktop uses native print',()=>{

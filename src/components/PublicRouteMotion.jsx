@@ -7,7 +7,7 @@ import { MOTION_EVENT, readMotionMode, writeMotionMode } from './motionPreferenc
 import './PublicEditorial.css';
 
 gsap.registerPlugin(ScrollTrigger,Flip);
-const allowed=new Set(['/','/about','/journey','/work','/now','/uses','/writing','/engineering','/resume','/lab','/contact','/changelog']);
+const allowed=new Set(['/','/about','/journey','/work','/now','/uses','/writing','/engineering','/resume','/lab','/contact','/kravia','/changelog']);
 const isPublic=pathname=>allowed.has(pathname)||/^\/(work|writing)\/[a-z0-9-]+$/.test(pathname);
 let pendingFlip=null;
 const reduceMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData||readMotionMode()==='minimal';

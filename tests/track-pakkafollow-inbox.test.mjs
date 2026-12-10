@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {CONVERSATIONS,validateConversation} from '../shared/experience.mjs';
 import {readFileSync} from 'node:fs';
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('PakkaFollow inbox is authenticated, filtered and not indexed',()=>{
@@ -23,6 +24,9 @@ test('email-only support has full states and replies stored in the private conve
  assert.match(reply,/providerMessageId, subject, message/);
 });
 test('public intake provides correct PakkaFollow reasons',()=>{
- const app=source('src/App.jsx');
- for(const reason of ['PakkaFollow Support','PakkaFollow Billing','PakkaFollow Enquiry'])assert.ok(app.includes(reason));
+ const spec=CONVERSATIONS.find(x=>x.id==='pakkafollow');
+ for(const [kind,reason] of [['Support','PakkaFollow Support'],['Billing','PakkaFollow Billing'],['Product enquiry','PakkaFollow Enquiry']]){
+  const result=validateConversation({schemaVersion:1,channel:'personal',purpose:spec.id,requestId:'123e4567-e89b-42d3-a456-426614174000',acknowledged:true,answers:{name:'Test person',email:'test@example.test',kind,issue:'Test issue'}});
+  assert.equal(result.ok,true);assert.equal(result.reason,reason);
+ }
 });

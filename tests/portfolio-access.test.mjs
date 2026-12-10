@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const app=read('src/App.jsx'),styles=read('src/App.css');
 test('public portfolio keeps four functional visitor paths and useful routes',()=>{
-  for(const id of ['hire','collaborate','products','builder'])assert.match(app,new RegExp("id:'"+id+"'"));
+  for(const id of ['founder','collaborate','products','builder'])assert.match(app,new RegExp("id:'"+id+"'"));
   for(const route of ['/resume','/contact','/work/pakkafollow','/now','/engineering','/writing'])assert.ok(app.includes("'"+route+"'"),'missing visitor route '+route);
   assert.match(app,/aria-pressed=\{selected===item.id\}/);
   assert.match(app,/aria-live="polite"/);

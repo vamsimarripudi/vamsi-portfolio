@@ -22,6 +22,8 @@ jobs:
       - run: npx playwright install chromium --with-deps
       - run: node scripts/verify-cinematic-portfolio.mjs
       - run: node scripts/verify-welcome-ritual.mjs
+      - run: node --test tests/founder-experience.test.mjs
+      - run: node scripts/verify-founder-experience.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,4 +31,5 @@ jobs:
           path: |
             screenshots/cinematic/
             screenshots/welcome/
+            screenshots/founder/
           if-no-files-found: ignore

@@ -18,7 +18,8 @@ export const pageDescriptions = {
   '/journey': 'About Vamsi Marripudi, a full-stack developer building end-to-end web systems across frontend, backend, databases, infrastructure, and AI workflows.',
   '/resume': 'Web résumé for Vamsi Marripudi, Founder Engineer.',
   '/uses': 'Tools Vamsi Marripudi uses for product engineering.',
-  '/contact': 'Contact Vamsi Marripudi for engineering opportunities and collaboration.',
+  '/contact': 'Conversation Studio for personal collaboration, technical conversations and KRAVIA business enquiries.',
+  '/kravia': 'Founder’s desk: KRAVIA PRIVATE LIMITED and its public software product ecosystem.',
   '/legal': 'Existing public legal notices for Vamsi Marripudi’s portfolio; new policies require separate legal review.',
   '/privacy': 'Privacy Notice for vamsimarripudi.me, including contact-form processing and local browser preferences.',
   '/terms': 'Terms of use for vamsimarripudi.me.',
@@ -49,7 +50,8 @@ export const staticRouteMeta = {
   '/journey': { title: 'Vamsi Marripudi — Journey', description: pageDescriptions['/journey'] },
   '/resume': { title: 'Vamsi Marripudi — Résumé', description: pageDescriptions['/resume'] },
   '/uses': { title: 'Vamsi Marripudi — Uses', description: pageDescriptions['/uses'] },
-  '/contact': { title: 'Vamsi Marripudi — Contact', description: pageDescriptions['/contact'] },
+  '/contact': { title: 'Vamsi Marripudi — Conversation Studio', description: pageDescriptions['/contact'] },
+  '/kravia': { title: 'Vamsi Marripudi — KRAVIA Founder’s Desk', description: pageDescriptions['/kravia'] },
   '/legal': { title: 'Vamsi Marripudi — Legal Center', description: pageDescriptions['/legal'], noindex: true },
   '/privacy': { title: 'Vamsi Marripudi — Privacy Notice', description: pageDescriptions['/privacy'] },
   '/terms': { title: 'Vamsi Marripudi — Terms of Use', description: pageDescriptions['/terms'] },
@@ -67,7 +69,7 @@ export const staticRouteMeta = {
 };
 
 // Shared, human-visible FAQ answers are used for the page and its machine-readable description.
-export const faqItems=[['What does Vamsi build?','Vamsi works across product engineering, full-stack development, backend systems, APIs, data, and the practical delivery details that help a product become useful.'],['What is the best way to get in touch?','Use the contact form or email connect@vamsimarripudi.me. Accepted contact-form messages are delivered to that enquiry mailbox.'],['What information does the contact form collect?','The form asks for a name, email address, enquiry type, and message so a response is possible. It does not ask for a phone number, address, or budget.'],['Does this site publish a phone number?','No. The public contact path is the enquiry mailbox and the contact form.'],['Where can I find projects and technical work?','Start with Work for project records, Engineering for the system approach, and Lab for safe local experiments.'],['Does the site use tracking cookies?','No advertising cookies, marketing tracker, or visitor analytics product is used. A theme preference and an optional Signal Runner best score may be stored locally in your browser.'],['Is the Enquiry Tracker public?','No. The tracker is a private owner-only workspace protected by an email verification flow.']];
+export const faqItems=[['What does Vamsi build?','Vamsi works across product engineering, full-stack development, backend systems, APIs, data, and the practical delivery details that help a product become useful.'],['What is the best way to get in touch?','Use Conversation Studio or email connect@vamsimarripudi.me. KRAVIA business enquiries are transferred separately to its official corporate intake.'],['What information does the contact form collect?','Conversation Studio asks purpose-specific questions. A reply email is optional for personal greetings and Corner messages; business enquiries require contact details. Avoid sensitive information.'],['Does this site publish a phone number?','No. The public contact path is the enquiry mailbox and the contact form.'],['Where can I find projects and technical work?','Start with Work for project records, Engineering for the system approach, and Lab for safe local experiments.'],['Does the site use tracking cookies?','No advertising cookies, marketing tracker, or visitor analytics product is used. A theme preference and an optional Signal Runner best score may be stored locally in your browser.'],['Is the Enquiry Tracker public?','No. The tracker is a private owner-only workspace protected by an email verification flow.']];
 
 // Canonical identifiers are stable across the portfolio, FAQ, and creator profile.
 export const PERSON_ID = SITE_URL + '/#person';
