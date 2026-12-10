@@ -350,7 +350,7 @@ function NotFound(){return <UtilityPage kind="not-found"/>}function Footer(){
  const {hash}=useLocation(),navigate=useNavigate(),[expanded,setExpanded]=useState(hash==='#website-analytics-preferences');
  const directory=useRef(null),explore=useRef(null);
  const collapse=()=>{setExpanded(false);explore.current?.focus({preventScroll:true})};
- const toggle=()=>{if(expanded){collapse();return}setExpanded(true);requestAnimationFrame(()=>{const first=directory.current?.querySelector('.footer-links a');first?.focus({preventScroll:true});directory.current?.scrollIntoView({block:'nearest',behavior:'instant'})})};
+ const toggle=()=>{if(expanded){collapse();return}setExpanded(true);requestAnimationFrame(()=>{const first=directory.current?.querySelector('.footer-links a');first?.focus({preventScroll:true});directory.current?.scrollIntoView({block:'start',behavior:'instant'})})};
  useEffect(()=>{
    if(!expanded||!directory.current||readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
    const animation=gsap.fromTo(directory.current,{opacity:.55,y:5},{opacity:1,y:0,duration:.26,ease:'power2.out',clearProps:'opacity,transform'});
