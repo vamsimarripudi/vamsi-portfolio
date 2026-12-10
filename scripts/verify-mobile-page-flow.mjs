@@ -42,7 +42,7 @@ try{
     // Real client-side navigation, not page.goto: the reported bug occurs after
     // changing routes with a mounted footer and a mounted interaction dock.
     await page.locator('.polished-header .wordmark').click();await check(page,'/',name+' '+width+' contact → home');
-    const footer=page.locator('.signature-footer');await footer.getByRole('button',{name:'Explore',exact:true}).click();await footer.locator('.footer-links').getByRole('link',{name:'Work',exact:true}).click();await check(page,'/work',name+' '+width+' home → work');
+    const footer=page.locator('.signature-footer');await footer.getByRole('button',{name:'Explore',exact:true}).click();await footer.locator('.footer-directory[data-directory-in-view]').waitFor();assert.ok(await footer.locator('.footer-directory>.footer-column').evaluateAll(nodes=>nodes.slice(1).every((node,i)=>node.getBoundingClientRect().top>=nodes[i].getBoundingClientRect().bottom-1)),'Directory groups must not overlap');await page.screenshot({path:'screenshots/mobile-flow/'+name+'-'+width+'-directory.png'});await footer.locator('.footer-links').getByRole('link',{name:'Work',exact:true}).click();await check(page,'/work',name+' '+width+' home → work');
     await nav.getByRole('link',{name:'KRAVIA',exact:true}).click();await check(page,'/kravia',name+' '+width+' work → KRAVIA');
     await page.goBack();await check(page,'/work',name+' '+width+' history back');await page.goForward();await check(page,'/kravia',name+' '+width+' history forward');
     await page.locator('.polished-header .icon-button').click();await check(page,'/kravia',name+' '+width+' theme switch');

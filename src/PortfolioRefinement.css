@@ -137,3 +137,13 @@ html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!im
  #root:has([data-public-portfolio-marker]) .site-header.polished-header .header-actions>.header-contact{display:none!important}
  #root .polished-header .header-actions{gap:.3rem}
 }
+
+/* Legacy .site-footer nav mobile rules explicitly assigned all nav elements
+   to row three. Clear those inherited grid placements, so the three
+   directory groups stack independently instead of covering one another. */
+#root .signature-footer>.footer-directory>.footer-column{grid-column:auto;grid-row:auto;order:0}
+#root .signature-footer>.footer-directory{scroll-margin-block:88px 90px}
+@media(max-width:840px){
+ #root:has(.signature-footer .footer-directory[data-directory-in-view]) :is(.mobile-quick-nav,.experience-dock){visibility:hidden;pointer-events:none}
+ #root .signature-footer>.footer-directory .footer-links a{scroll-margin-block:88px 90px}
+}

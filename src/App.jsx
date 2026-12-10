@@ -349,11 +349,22 @@ function NotFound(){return <UtilityPage kind="not-found"/>}function Footer(){
  const {hash}=useLocation(),navigate=useNavigate(),[expanded,setExpanded]=useState(hash==='#website-analytics-preferences');
  const directory=useRef(null),explore=useRef(null);
  const collapse=()=>{setExpanded(false);explore.current?.focus({preventScroll:true})};
- const toggle=()=>{if(expanded){collapse();return}setExpanded(true);requestAnimationFrame(()=>{const first=directory.current?.querySelector('.footer-links a');first?.focus({preventScroll:true});directory.current?.scrollIntoView({block:'nearest',behavior:'instant'})})};
+ const toggle=()=>{if(expanded){collapse();return}setExpanded(true);requestAnimationFrame(()=>{const first=directory.current?.querySelector('.footer-links a');first?.focus({preventScroll:true});directory.current?.scrollIntoView({block:'start',behavior:'instant'})})};
  useEffect(()=>{
    if(!expanded||!directory.current||readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData)return;
    const animation=gsap.fromTo(directory.current,{opacity:.55,y:5},{opacity:1,y:0,duration:.26,ease:'power2.out',clearProps:'opacity,transform'});
    return()=>{animation.kill();if(directory.current)gsap.set(directory.current,{clearProps:'opacity,transform'})};
+ },[expanded]);
+ // Temporarily clear the fixed mobile controls only while the expanded
+ // directory is actually on screen. Restore them when scrolling away,
+ // collapsing the directory, or navigating to another page.
+ useEffect(()=>{
+   const panel=directory.current;
+   if(!expanded||!panel)return;
+   const sync=()=>{const rect=panel.getBoundingClientRect();panel.toggleAttribute('data-directory-in-view',rect.bottom>0&&rect.top<innerHeight)};
+   const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(sync):null;
+   observer?.observe(panel);window.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);sync();
+   return()=>{observer?.disconnect();window.removeEventListener('scroll',sync);window.removeEventListener('resize',sync);panel.removeAttribute('data-directory-in-view')};
  },[expanded]);
  useEffect(()=>{
    if(hash!=='#website-analytics-preferences')return;
@@ -380,7 +391,7 @@ function NotFound(){return <UtilityPage kind="not-found"/>}function Footer(){
    <div className="signature-main">
     <Link to="/" className="footer-brand" aria-label="Vamsi Marripudi home"><img src="/vm-mark.svg" alt="" width="28" height="28"/><span className="signature-identity"><strong>Vamsi Marripudi</strong><small>CTO · KRAVIA</small></span></Link>
     <button type="button" ref={explore} className="signature-explore" aria-expanded={expanded} aria-controls="signature-directory" onClick={toggle}>Explore <ChevronUp aria-hidden="true"/></button>
-    <div className="footer-social" aria-label="Social profiles"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github aria-hidden="true"/></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin aria-hidden="true"/></a><a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram — @vamsi.compile" title="Instagram"><Instagram aria-hidden="true"/></a><a href={'mailto:'+profile.email} aria-label="Email" title="Email"><Mail aria-hidden="true"/></a><button type="button" className="footer-back-top" onClick={()=>window.scrollTo({top:0,behavior:readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})} aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true"/></button></div>
+    <div className="footer-social" aria-label="Social profiles"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Github aria-hidden="true"/></a><a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Linkedin aria-hidden="true"/></a><a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram — @vamsi.compile" title="Instagram"><Instagram aria-hidden="true"/></a><a href={'mailto:'+profile.email} aria-label="Email" title="Email"><Mail aria-hidden="true"/></a><button type="button" className="footer-back-top" onClick={()=>{setExpanded(false);window.scrollTo({top:0,behavior:readMotionMode()==='minimal'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}} aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true"/></button></div>
    </div>
    <div className="footer-bottom"><small className="footer-copyright">&copy; {new Date().getFullYear()} Vamsi Marripudi</small><nav aria-label="Footer"><Link to="/privacy">Privacy</Link><Link to="/cookies">Cookies</Link><Link to="/terms">Terms</Link><button type="button" className="signature-privacy" onClick={privacy} aria-label="Open privacy preferences" title="Privacy preferences"><Shield aria-hidden="true"/></button></nav></div>
   </div>
