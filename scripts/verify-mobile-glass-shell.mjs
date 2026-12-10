@@ -25,7 +25,7 @@ try{
    }else{
     const contact=header.getByRole('link',{name:'Get in touch'});assert.ok(await contact.locator('svg').isVisible());await contact.click();
    }
-   await page.waitForURL('**/contact');await page.getByRole('heading',{name:'Every conversation has a purpose.'}).waitFor();await assertOrder(page);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:'screenshots/mobile-glass/'+engine+'-'+device.viewport.width+'-'+theme+'-contact.png'});
+   await page.waitForURL('**/contact');await page.getByRole('heading',{name:'Every conversation has a purpose.'}).waitFor();await assertOrder(page);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));if(mobile){await page.locator('.mobile-quick-nav:not([hidden])').waitFor();await page.waitForFunction(()=>{const n=document.querySelector('.mobile-quick-nav'),d=document.querySelector('.experience-dock-button');return n&&d&&d.getBoundingClientRect().bottom<=n.getBoundingClientRect().top-3});}await page.screenshot({path:'screenshots/mobile-glass/'+engine+'-'+device.viewport.width+'-'+theme+'-contact.png'});
    // Same-document route changes, back/forward history and footer links were
    // missing in the old Chromium-only acceptance coverage.
    await header.getByRole('link',{name:'Vamsi Marripudi home'}).click();await page.waitForURL(origin+'/');await assertOrder(page);

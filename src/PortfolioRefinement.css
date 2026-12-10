@@ -172,3 +172,9 @@ html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!im
 #root .signature-footer>.footer-directory>.footer-column{grid-row:auto;grid-column:auto;min-width:0;position:relative}
 #root .signature-footer>.footer-directory>.site-preferences-slot{grid-row:auto;grid-column:1/-1}
 @media(max-width:840px){html[data-mobile-nav-visible]{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}#root .signature-footer .footer-links a{scroll-margin-block:72px 100px}#root .signature-footer .footer-directory{padding-inline-end:0}}
+
+@media(max-width:840px){
+ #root .portfolio-shell:has(.mobile-quick-nav:not([hidden])) .experience-dock{bottom:calc(92px + env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+ #root .portfolio-shell:has(.mobile-quick-nav[hidden]) .experience-dock{bottom:calc(15px + env(safe-area-inset-bottom))}
+ #root .portfolio-shell:has(.mobile-quick-nav:not([hidden])) .portfolio-footer-region{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
