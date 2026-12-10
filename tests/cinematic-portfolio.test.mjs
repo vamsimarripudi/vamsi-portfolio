@@ -24,3 +24,19 @@ test('cinematic motion has responsive and accessibility gates and cleanup',()=>{
  assert.ok(motion.includes('ctx.revert()'));
  assert.ok(!motion.includes("'/track'"));
 });
+
+test('the reference landscape is a separate verified local WebP and public styling remains scoped',()=>{
+ const image=readFileSync(new URL('../public/images/cinematic-hero.webp',import.meta.url));
+ assert.equal(image.subarray(0,4).toString(),'RIFF');
+ assert.equal(image.subarray(8,12).toString(),'WEBP');
+ const home=read('src/components/CinematicHome.jsx'),motion=read('src/components/PublicRouteMotion.jsx'),css=read('src/components/PublicEditorial.css');
+ assert.ok(home.includes('/images/cinematic-hero.webp'));
+ assert.ok(home.includes('alt="" fetchPriority="high"'));
+ assert.ok(motion.includes('Flip.from('));
+ assert.ok(motion.includes('Flip.getState('));
+ assert.ok(motion.includes('data-public-portfolio-marker'));
+ assert.ok(css.includes(':root:has([data-public-portfolio-marker])'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ for(const path of ['about','journey','work','now','uses','writing','engineering','resume','lab','contact','changelog'])assert.ok(motion.includes("'/" + path + "'"));
+ assert.ok(!motion.includes("'/track'"));
+});

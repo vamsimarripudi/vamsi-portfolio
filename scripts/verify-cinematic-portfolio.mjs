@@ -17,16 +17,36 @@ try{
   await page.getByRole('heading',{name:'Building useful things, sharing real stories.'}).waitFor();
   await page.getByRole('heading',{name:'Fixture: published story'}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Read story'}).getAttribute('href'),'/corner/post/fixture-published-story');
+  await page.locator('.cinematic-landscape.has-photo').waitFor();
+  assert.ok(await page.locator('.cinematic-photo').evaluate(img=>img.complete&&img.naturalWidth===889));
   await page.waitForTimeout(1250);
   assert.equal(await page.locator('.cinematic-hero').evaluate(el=>getComputedStyle(el).alignItems),viewport.width>840?'center':'flex-end');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+viewport.width);
-  await page.screenshot({path:'screenshots/cinematic/home-'+viewport.width+'.png',fullPage:true,animations:'disabled'});
+  await page.screenshot({path:'screenshots/cinematic/home-'+viewport.width+'.png',fullPage:false,animations:'disabled'});
+  if(viewport.width===1440||viewport.width===390)await page.screenshot({path:'screenshots/cinematic/full-home-'+viewport.width+'.png',fullPage:true,animations:'disabled'});
   await page.getByRole('combobox',{name:'Motion preference'}).selectOption('minimal');
   assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-motion')),'minimal');
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await page.getByRole('combobox',{name:'Motion preference'}).inputValue(),'minimal');
   await page.getByRole('link',{name:'View my work'}).click();
   await page.waitForURL('**/work');
+  await page.locator('[data-public-portfolio-marker]').waitFor({state:'attached'});
+  await page.getByRole('combobox',{name:'Motion preference'}).selectOption('cinematic');
+  await page.locator('[data-project-card="pakkafollow"] a[href="/work/pakkafollow"]').click();
+  await page.waitForURL('**/work/pakkafollow');
+  await page.getByRole('heading',{name:'PakkaFollow',exact:true}).waitFor();
+  if(viewport.width===1440||viewport.width===390){
+    await page.waitForTimeout(750);
+    await page.screenshot({path:'screenshots/cinematic/project-'+viewport.width+'.png',fullPage:false,animations:'disabled'});
+    for(const route of ['/about','/now','/uses','/writing','/writing/building-for-changing-context','/engineering','/lab','/resume','/contact','/changelog']){
+      await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+      await page.locator('main h1').first().waitFor();
+      assert.equal(await page.locator('[data-public-portfolio-marker]').count(),1,route);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow '+viewport.width);
+      if(['/about','/now','/uses','/writing','/contact'].includes(route)){await page.waitForTimeout(700);await page.screenshot({path:'screenshots/cinematic/'+route.slice(1)+'-'+viewport.width+'.png',fullPage:false,animations:'disabled'})}
+    }
+  }
+
   assert.equal(errors.length,0,errors.join('\n'));
   await context.close();
  }

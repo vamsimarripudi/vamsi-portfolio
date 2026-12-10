@@ -1,5 +1,6 @@
 import { createElement, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SiX } from 'react-icons/si';
 import { FiArrowDown, FiArrowRight, FiArrowUpRight, FiBookOpen, FiCode, FiGithub, FiHeart, FiInstagram, FiLinkedin, FiMail, FiUser, FiZap } from 'react-icons/fi';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,7 +17,8 @@ const chapters = [
 ];
 
 function Landscape(){
-  return <div className="cinematic-landscape" aria-hidden="true">
+  const [loaded,setLoaded]=useState(false);
+  return <div className={"cinematic-landscape"+(loaded?" has-photo":"")} aria-hidden="true">
     <div className="cinematic-sky" data-depth=".06"/>
     <div className="cinematic-sun" data-depth=".10"/>
     <svg className="cinematic-ridge cinematic-ridge--far" data-depth=".16" viewBox="0 0 1440 680" preserveAspectRatio="xMidYMid slice">
@@ -41,6 +43,8 @@ function Landscape(){
       <path d="M1306 680Q1299 612 1249 570M1314 680Q1332 626 1381 605M1289 646Q1265 611 1222 609" stroke="#263c2e" strokeWidth="5" fill="none"/>
       {Array.from({length:14},(_,i)=><ellipse key={i} cx={1228+i*12} cy={599+(i*17)%49} rx="15" ry="7" fill={i%2?'#4b6841':'#2d513b'} transform={'rotate('+(-40+i%5*19)+' '+(1228+i*12)+' '+(599+(i*17)%49)+')'}/>)}
     </svg>
+    <img className="cinematic-photo" src="/images/cinematic-hero.webp" width="889" height="434" alt="" fetchPriority="high" decoding="async" data-depth=".30" onLoad={()=>setLoaded(true)} onError={()=>setLoaded(false)}/>
+    <div className="cinematic-photo-light" data-depth=".12"/>
     <div className="cinematic-grain"/>
   </div>;
 }
@@ -115,7 +119,7 @@ function useScene(root,mode){
       }
       if(full){
         const mist=gsap.to(el.querySelectorAll('.cinematic-mist i'),{xPercent:8,yPercent:-4,duration:9,stagger:1.5,repeat:2,yoyo:true,ease:'sine.inOut',paused:true});
-        const light=gsap.to(el.querySelector('.cinematic-sun'),{scale:1.12,duration:7,repeat:2,yoyo:true,ease:'sine.inOut',paused:true});
+        const light=gsap.to(el.querySelectorAll('.cinematic-sun,.cinematic-photo-light'),{scale:1.12,opacity:.65,duration:7,repeat:2,yoyo:true,ease:'sine.inOut',paused:true});
         let onscreen=false;
         const sync=()=>{const playing=onscreen&&!document.hidden;mist.paused(!playing);light.paused(!playing)};
         const observer=new IntersectionObserver(entries=>{onscreen=entries[0].isIntersecting;sync()});
@@ -158,7 +162,7 @@ export default function CinematicHome({projects,profile}){
   const [mode,setMode]=useState(readMotionMode);
   useEffect(()=>{const sync=()=>setMode(readMotionMode());window.addEventListener(MOTION_EVENT,sync);return()=>window.removeEventListener(MOTION_EVENT,sync)},[]);
   useScene(root,mode);
-  const social=[[FiGithub,'GitHub',profile.github],[FiLinkedin,'LinkedIn',profile.linkedin],[FiInstagram,'Instagram',profile.instagram],[FiMail,'Email','mailto:'+profile.email]];
+  const social=[[FiGithub,'GitHub',profile.github],[FiLinkedin,'LinkedIn',profile.linkedin],[FiInstagram,'Instagram',profile.instagram],[SiX,'X',profile.x],[FiMail,'Email','mailto:'+profile.email]];
   return <div className="cinematic-home" ref={root} data-motion={mode}>
     <section className="hero hero-identity cinematic-hero" aria-labelledby="cinematic-title">
       <Landscape/>
@@ -179,7 +183,7 @@ export default function CinematicHome({projects,profile}){
     <div className="cinematic-overview" data-cinema-card>
       <div className="cinematic-metric"><FiCode/><div><strong><span className="sr-only">{projects.length}</span><span aria-hidden="true" data-cinema-number={projects.length}>{projects.length}</span></strong><small>Published project records</small></div></div>
       <a href="/corner" className="cinematic-metric"><FiBookOpen/><div><strong>Stories</strong><small>Vamsi’s Corner</small></div></a>
-      <Link to="/now" className="cinematic-metric"><FiZap/><div><strong>Building</strong><small>Current focus: PakkaFollow</small></div></Link>
+      <Link to="/work/pakkafollow" className="cinematic-metric">{projects[0]?.logo?<img src={projects[0].logo} className="pakkafollow-brand-mark" width="30" height="30" alt=""/>:<FiZap/>}<div><strong>Building</strong><small>Current focus: PakkaFollow</small></div></Link>
       <div className="cinematic-metric"><FiHeart/><div><strong>A lot more</strong><small>To learn, build and share</small></div></div>
     </div>
     <section className="cinematic-explore" id="cinematic-explore" aria-label="Explore the portfolio">

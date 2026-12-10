@@ -1,9 +1,11 @@
-# Cinematic portfolio — implementation phase 1
+# Cinematic portfolio — production release review
 
-This branch introduces an isolated warm editorial homepage, a self-contained layered vector scene, independent desktop/mobile layout, GSAP matchMedia and ScrollTrigger, finite atmospheric animation with visibility pause, motion preferences, Uiverse-inspired original CSS interactions, and the published Corner feed. Existing app routing, SEO metadata, contact, analytics, EV survey, Track, legal and Corner backend are retained.
+## Implemented
+- Separate 889×434 WebP crop of the user's supplied design reference, without original screenshot text, UI or navigation. Git blob verified against generated image bytes. The figure is decorative reference artwork, not claimed to be the site's owner.
+- Responsive desktop landscape and mobile portrait-oriented composition, with CSS/GSAP parallax, finite light/mist motion, kinetic text, magnetic actions, project counts, touch interactions, and a real public Corner story/image feed.
+- Warm editorial palette and scoped typography, cards, headers, footers, forms and interaction styles for public portfolio pages: Home, About/Journey, Work/case studies, Now, Uses, Writing/articles, Engineering, Lab, Resume, Contact, Changelog.
+- GSAP Flip project-title navigation transition, route title and scroll-triggered item choreography, reading progress, persisted motion preferences, and reduced-motion/save-data gates.
+- Official VM and PakkaFollow assets preserved unmodified; real project inventory and original routes retained. Existing public/private Corner service, legal routes, EV survey, Track, API contracts, analytics, and SEO metadata are not redesigned.
 
-The reference is a flattened screenshot; the current layered landscape is original vector artwork and does not identify any person. The production photographic hero, approved portrait, full internal-page visual overhaul, additional GSAP choreography, browser screenshot comparison and measured performance acceptance remain open. Do not claim the visual matches the reference photograph or that deployment passed without browser/build evidence.
-
-Motion uses the existing GSAP dependency, no new packages or CDN. Existing public feed is read with credentials omitted; errors fall back to the Corner link. Project count is the existing project inventory length, not an invented claim. A public image attachment is used for the latest published story if available; no artificial cover is represented as the actual attachment.
-
-Review: npm ci; npm run build; npm run lint; npm test; verify desktop 1440×900, tablet 820×1180, mobile 390×844, keyboard/reduced-motion/save-data, current Corner post link, contact and protected routes. Test actual scroll, landscape on mobile, large text, dark theme, and seasonal decoration before merge.
+## Release requirements
+The Vercel build, all root unit tests, cinematic browser acceptance, existing regression workflows, and the branch preview must pass before merge. Browser screenshots are CI artifacts; no claim is made that a generated mockup is a real screenshot. Full original photography layers or separate approved personal portrait are not available; the source crop is deliberately used as decorative artwork. Lighthouse and frame-rate measurements are not claimed until measured.

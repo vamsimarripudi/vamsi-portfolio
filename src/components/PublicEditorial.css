@@ -1,0 +1,52 @@
+/* Public creative portfolio only. Legal, Corner private Studio, Track and survey keep their independent design systems. */
+:root:has([data-public-portfolio-marker]){--bg:#f6f0e7;--surface:#eee6db;--surface-raised:#fffaf3;--ink:#201f20;--muted:#514d48;--line:#d9cfc1;--accent:#854b25;--portfolio-accent-text:#854b25;--lime:#718c69;--personal-accent:#854b25;--border-soft:#ded4c5;--ease:cubic-bezier(.22,.8,.24,1)}
+:root[data-theme=dark]:has([data-public-portfolio-marker]){--bg:#191c1b;--surface:#252725;--surface-raised:#272b28;--ink:#f6eee2;--muted:#cbc1b4;--line:#47433b;--accent:#f1bb83;--portfolio-accent-text:#f1bb83;--lime:#91aa89;--personal-accent:#f1bb83;--border-soft:#47433b}
+#root:has([data-public-portfolio-marker]) .site-header{border:1px solid color-mix(in srgb,var(--line) 68%,transparent);border-radius:14px;background:color-mix(in srgb,var(--bg) 90%,transparent);box-shadow:0 8px 26px color-mix(in srgb,var(--ink) 5%,transparent);backdrop-filter:blur(14px)}
+#root:has([data-public-portfolio-marker]) .desktop-nav a{position:relative;padding:0 .5rem;display:flex;align-items:center;justify-content:center;border-radius:999px;transition:color .2s,background .25s}
+#root:has([data-public-portfolio-marker]) .desktop-nav a.active{background:color-mix(in srgb,var(--accent) 11%,var(--bg));color:var(--accent)}
+#root:has([data-public-portfolio-marker]) .header-contact{border-radius:11px;background:var(--ink);color:var(--bg);font-weight:700}
+#root:has([data-public-portfolio-marker]) .command-button{border:0;background:transparent;padding:.4rem;color:var(--ink);min-width:44px;justify-content:center}
+#root:has([data-public-portfolio-marker]) .command-button span,#root:has([data-public-portfolio-marker]) .command-button kbd{display:none}
+#root:has([data-public-portfolio-marker]) .site-footer{background:transparent;border-top:1px solid var(--line);margin-top:clamp(2rem,5vw,4rem)}
+#root:has([data-public-portfolio-marker]) .mobile-quick-nav{border-radius:19px;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+#root:has([data-public-portfolio-marker]) .mobile-quick-nav a.active{background:var(--ink);color:var(--bg)}
+#root:has([data-public-portfolio-marker]) .mobile-menu{border-radius:16px;background:var(--surface-raised)}
+#root:has([data-public-portfolio-marker]) :is(.page-hero h1,.about-hero h1,.writing-hero h1,.case-hero h1,.article-page h1,.catalog-header h2,.home-editorial h2,.about-manifesto h2,.about-stack h2,.about-principles h2,.about-learning h2,.about-close h2,.writing-featured h2,.writing-library h2,.writing-philosophy h2){font-family:Georgia,'Times New Roman',serif!important;font-weight:700;letter-spacing:-.035em!important;line-height:1.15!important}
+#root:has([data-public-portfolio-marker]) :is(.page-hero h1,.about-hero h1,.writing-hero h1,.case-hero h1,.article-page h1){font-size:clamp(1.55rem,2.6vw,2rem)!important}
+#root:has([data-public-portfolio-marker]) :is(.page-hero,.case-hero,.about-hero,.writing-hero) .eyebrow{color:var(--accent)}
+#root:has([data-public-portfolio-marker]) :is(.page-hero,.case-hero){border-bottom:1px solid var(--line);margin-bottom:clamp(1.4rem,3vw,2.4rem)}
+#root:has([data-public-portfolio-marker]) .page-hero{position:relative;padding-bottom:1.6rem}
+#root:has([data-public-portfolio-marker]) .page-hero:after{content:'';position:absolute;bottom:-1px;left:0;width:3.5rem;height:2px;background:var(--accent)}
+#root:has([data-public-portfolio-marker]) :is(.project-card,.work-lead,.work-supporting-item,.visitor-routes,.visitor-route-outcome,.upcoming-product,.now-ledger-list article,.uses-grid article,.resume-layout section,.about-stack-grid article,.writing-note-card,.writing-featured,.case-grid article,.architecture-map,.capability-page article,.lab-list article,.contact-panel){border:1px solid var(--line);border-radius:14px;background:var(--surface-raised);box-shadow:0 12px 30px -27px var(--ink)}
+#root:has([data-public-portfolio-marker]) :is(.work-catalog,.engineering-index,.journey-strip,.now-ledger,.home-editorial){margin-top:clamp(2.2rem,5vw,4.4rem);padding-top:clamp(1.5rem,3vw,2.7rem)}
+#root:has([data-public-portfolio-marker]) .work-lead-mark.has-pakkafollow-brand{background:var(--surface);border-radius:12px}
+#root:has([data-public-portfolio-marker]) .engineering-index-item{border-radius:10px;transition:background .25s,box-shadow .25s}
+#root:has([data-public-portfolio-marker]) .journey-strip ol{position:relative}
+#root:has([data-public-portfolio-marker]) .journey-strip li>span{color:var(--accent)}
+#root:has([data-public-portfolio-marker]) .now-item.is-highlighted{border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--surface-raised));padding-inline:1rem}
+#root:has([data-public-portfolio-marker]) :is(.arrow-link,.button-link,.contact-layout form>button){border-radius:11px;transition:background .25s,box-shadow .25s,transform .25s;min-height:44px}
+#root:has([data-public-portfolio-marker]) .button-link:hover,#root:has([data-public-portfolio-marker]) .arrow-link:hover{color:var(--bg)}
+#root:has([data-public-portfolio-marker]) .about-photo-frame{border-radius:20px;overflow:hidden}
+#root:has([data-public-portfolio-marker]) .about-portrait-shell{border-radius:22px;background:color-mix(in srgb,var(--surface-raised) 65%,var(--bg));border-color:var(--line)}
+#root:has([data-public-portfolio-marker]) .about-float-chip{border-radius:999px;background:var(--surface-raised);border-color:var(--line)}
+#root:has([data-public-portfolio-marker]) .personal-mesh{opacity:.22}
+#root:has([data-public-portfolio-marker]) .writing-personal .writing-hero{min-height:0}
+#root:has([data-public-portfolio-marker]) .writing-author-card{border-radius:18px;background:var(--surface-raised)}
+#root:has([data-public-portfolio-marker]) .writing-featured{padding:clamp(1rem,3vw,2rem)}
+#root:has([data-public-portfolio-marker]) .article-page article{max-width:760px;margin-inline:auto}
+#root:has([data-public-portfolio-marker]) .article-page article>p{line-height:1.85;max-width:68ch}
+#root:has([data-public-portfolio-marker]) .article-page .article-lede{font-family:Georgia,serif;color:var(--muted);line-height:1.65;font-size:1.1rem}
+.editorial-reading-progress{position:fixed;inset:0 0 auto;z-index:160;display:block;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+#root:has([data-public-portfolio-marker]) .contact-layout form{background:var(--surface-raised);border:1px solid var(--line);border-radius:18px;padding:clamp(1rem,3vw,2rem);box-shadow:0 14px 35px -30px var(--ink)}
+#root:has([data-public-portfolio-marker]) .contact-layout :is(input:not([type=checkbox]),select,textarea){border-radius:9px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+#root:has([data-public-portfolio-marker]) .command-dialog{border-radius:18px;background:var(--surface-raised);border:1px solid var(--line)}
+.editorial-motion-settings{display:flex;align-items:center;gap:.65rem;color:var(--muted);font-size:.8rem}
+.editorial-motion-settings select{background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:.4rem .6rem;font-size:1rem}
+#root:has([data-public-portfolio-marker]) :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){#root:has([data-public-portfolio-marker]) :is(.work-supporting-item,.project-card,.uses-grid article,.writing-note-card,.about-stack-grid article):hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 12px 25px -20px var(--ink)}#root:has([data-public-portfolio-marker]) .engineering-index-item:hover{background:var(--surface-raised)}}
+@media(max-width:840px){#root:has([data-public-portfolio-marker]) .site-header{border-radius:14px}#root:has([data-public-portfolio-marker]) .mobile-menu a{min-height:44px}#root:has([data-public-portfolio-marker]) .case-grid article{min-height:0}#root:has([data-public-portfolio-marker]) .contact-layout form{padding:1rem}}
+@media(max-width:480px){#root:has([data-public-portfolio-marker]) .site-header{padding-inline:.6rem}#root:has([data-public-portfolio-marker]) .header-actions{gap:.2rem}#root:has([data-public-portfolio-marker]) .header-contact{font-size:.76rem;padding-inline:.6rem}#root:has([data-public-portfolio-marker]) .site-footer{padding-bottom:5rem}#root:has([data-public-portfolio-marker]) :is(.work-lead,.visitor-routes,.about-portrait-shell){border-radius:12px}}
+:root[data-portfolio-motion=minimal]:has([data-public-portfolio-marker]){scroll-behavior:auto}
+:root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) [data-reveal]{opacity:1!important;transform:none!important}
+:root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *, :root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *:before,:root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#root:has([data-public-portfolio-marker]) [data-reveal]{opacity:1!important;transform:none!important}#root:has([data-public-portfolio-marker]) :is(main,header,footer) *,#root:has([data-public-portfolio-marker]) :is(main,header,footer) *:before,#root:has([data-public-portfolio-marker]) :is(main,header,footer) *:after{animation:none!important;transition:none!important}}

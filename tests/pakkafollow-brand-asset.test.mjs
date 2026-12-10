@@ -16,7 +16,7 @@ test('PakkaFollow mark is the unmodified official SVG from its product repositor
 });
 
 test('authentic PakkaFollow logo appears across the portfolio product surfaces', () => {
-  const source = app();
+  const source = app() + read('src/components/CinematicHome.jsx').toString('utf8');
   for (const required of [
     "logo:'/brand/pakkafollow-icon.svg'",
     'className="pakkafollow-brand-mark"',
@@ -26,6 +26,7 @@ test('authentic PakkaFollow logo appears across the portfolio product surfaces',
     'src={project.logo}',
     "import './PakkaFollowBrand.css';"
   ]) assert.ok(source.includes(required), 'Missing original logo placement: ' + required);
+  assert.ok(source.includes('src={projects[0].logo}'), 'Homepage uses verified product logo inventory');
 });
 
 test('the personal portfolio VM site logo remains independent', () => {
