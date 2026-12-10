@@ -59,8 +59,8 @@ try {
   // original compact limits; the overflow and 200%-text checks still apply.
   for(const h of data.headings){
    const cornerEditorial=label.startsWith('/corner ')&&h.tag==='H1'&&h.text.startsWith('A little bit of life,');
-   const portfolioHero=label.startsWith('/ @')&&h.tag==='H1'&&h.text.startsWith('Building useful things,');
-   const portfolioStory=label.startsWith('/ @')&&h.tag==='H3'&&h.cinematicStory;
+   const portfolioHero=label.startsWith('/ ')&&h.tag==='H1'&&h.text.startsWith('Building useful things,');
+   const portfolioStory=label.startsWith('/ ')&&h.tag==='H3'&&h.cinematicStory;
    const limit=cornerEditorial?(data.width<=430?42:data.width<=900?62:80):portfolioHero?80:portfolioStory?24:({H1:32,H2:24,H3:20}[h.tag]);
    assert.ok(h.size<=limit*scale+.1,label+' oversized '+JSON.stringify({...h,limit,scale}));
   }

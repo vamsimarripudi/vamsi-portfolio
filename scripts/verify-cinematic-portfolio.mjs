@@ -17,6 +17,16 @@ try{
   await page.getByRole('heading',{name:'Building useful things, sharing real stories.'}).waitFor();
   await page.getByRole('heading',{name:'Fixture: published story'}).waitFor();
   assert.equal(await page.getByRole('link',{name:'Read story'}).getAttribute('href'),'/corner/post/fixture-published-story');
+  // Exercise the actual header controls, then close the dialog before screenshots.
+  const search=page.getByRole('button',{name:'Open command menu'});
+  assert.ok(await search.isVisible(),'search is reachable at '+viewport.width);
+  await search.click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.ok(await page.getByRole('button',{name:/Theme:/}).isVisible());
+  const consent=page.getByRole('button',{name:'Keep off',exact:true});
+  if(await consent.isVisible())await consent.click();
   await page.locator('.cinematic-landscape.has-photo').waitFor();
   assert.ok(await page.locator('.cinematic-photo').evaluate(img=>img.complete&&img.naturalWidth===889));
   await page.waitForTimeout(1250);

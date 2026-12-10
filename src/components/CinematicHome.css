@@ -130,3 +130,10 @@
  .cinematic-overview{margin:1rem auto 0}
 }
 @media(max-width:440px){#root .cinematic-home .hero.cinematic-hero{min-height:clamp(630px,calc(100svh - 70px),850px)}.cinematic-metric .pakkafollow-brand-mark{width:24px;height:24px}}
+
+/* Align the desktop hero, statistics and navigation to a common editorial grid. */
+@media(min-width:1101px){
+ .cinematic-home{--cinema-width:min(calc(100% - 5rem),var(--max))}
+ #root .cinematic-home .hero.cinematic-hero{padding-inline:max(2.5rem,calc((100vw - var(--max))/2))!important}
+ .cinematic-motion-control{right:max(2.5rem,calc((100vw - var(--max))/2))}
+}

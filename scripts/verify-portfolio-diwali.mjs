@@ -141,9 +141,16 @@ try {
   assert.equal(await reduced.page.locator('.portfolio-diwali__lantern').first().evaluate(e=>getComputedStyle(e).animationName),'none');
   await reduced.context.close();
 
+  // Check that the festival retains the new public design's actual dark palette.
+  const darkBaseline=await open('2026-11-07T16:00:00.000Z',{width:1366,height:768},{dark:true});
+  const darkBefore=await geometry(darkBaseline.page);
+  assert.equal(darkBefore.bg,'#191c1b');
+  assert.equal(darkBefore.accent,'#f1bb83');
+  await darkBaseline.context.close();
   const dark=await open('2026-11-08T07:30:00.000Z',{width:1366,height:768},{dark:true});
-  assert.equal((await geometry(dark.page)).bg,'#121310');
-  assert.equal((await geometry(dark.page)).accent,'#ff7758');
+  const darkDuring=await geometry(dark.page);
+  assert.equal(darkDuring.bg,darkBefore.bg);
+  assert.equal(darkDuring.accent,darkBefore.accent);
   await dark.page.goto(origin+'/work',{waitUntil:'domcontentloaded'});
   assert.equal(await dark.page.locator('.portfolio-diwali').count(),0,'other routes are undecorated');
   await dark.context.close();

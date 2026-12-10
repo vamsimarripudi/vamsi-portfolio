@@ -50,3 +50,27 @@
 :root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) [data-reveal]{opacity:1!important;transform:none!important}
 :root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *, :root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *:before,:root[data-portfolio-motion=minimal] #root:has([data-public-portfolio-marker]) :is(main,header,footer) *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#root:has([data-public-portfolio-marker]) [data-reveal]{opacity:1!important;transform:none!important}#root:has([data-public-portfolio-marker]) :is(main,header,footer) *,#root:has([data-public-portfolio-marker]) :is(main,header,footer) *:before,#root:has([data-public-portfolio-marker]) :is(main,header,footer) *:after{animation:none!important;transition:none!important}}
+
+/* Make the existing working search and theme controls visible in the redesigned header. */
+#root:has([data-public-portfolio-marker]) .site-header .command-button{display:grid;place-items:center;width:44px;height:44px;flex:none}
+#root:has([data-public-portfolio-marker]) .site-header .header-actions>.icon-button{display:grid;place-items:center;width:44px;height:44px;flex:none}
+#root:has([data-public-portfolio-marker]) .site-header .header-actions{gap:.35rem}
+#root:has([data-public-portfolio-marker]) .site-header .command-button:hover,#root:has([data-public-portfolio-marker]) .site-header .header-actions>.icon-button:hover{background:var(--surface)}
+@media(min-width:1101px){
+ #root:has([data-public-portfolio-marker]) .case-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);column-gap:3rem;align-items:start;padding-block:1.5rem 2.5rem}
+ #root:has([data-public-portfolio-marker]) .case-hero>.eyebrow,#root:has([data-public-portfolio-marker]) .case-hero>h1,#root:has([data-public-portfolio-marker]) .case-hero>p,#root:has([data-public-portfolio-marker]) .case-hero>a{grid-column:1;min-width:0}
+ #root:has([data-public-portfolio-marker]) .case-hero>a{justify-self:start;margin-top:1rem}
+ #root:has([data-public-portfolio-marker]) .case-hero .case-art{grid-column:2;grid-row:1/5;align-self:stretch;width:100%;max-width:100%;margin:0;min-height:240px}
+}
+@media(min-width:841px) and (max-width:1100px){
+ #root:has([data-public-portfolio-marker]) .site-header .desktop-nav{gap:.35rem;left:46%}
+ #root:has([data-public-portfolio-marker]) .desktop-nav a{font-size:.79rem;padding-inline:.3rem}
+ #root:has([data-public-portfolio-marker]) .site-header .header-actions{gap:.15rem}
+ #root:has([data-public-portfolio-marker]) .header-contact{font-size:.76rem;padding-inline:.55rem}
+}
+@media(max-width:480px){
+ #root:has([data-public-portfolio-marker]) .site-header .header-actions{gap:0}
+ #root:has([data-public-portfolio-marker]) .site-header .header-actions>.icon-button{width:44px}
+ #root:has([data-public-portfolio-marker]) .site-header .header-contact{min-width:0;padding-inline:.45rem;font-size:.72rem}
+}
+@media(max-width:350px){#root:has([data-public-portfolio-marker]) .site-header .header-contact{display:none}}
