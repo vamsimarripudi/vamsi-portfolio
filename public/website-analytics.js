@@ -17,33 +17,36 @@ function send(action='',issue=''){
  try{sessionStorage.setItem(KEY,JSON.stringify({id:current.journey,created:current.created,seen:lastSend,device:current.device,source:current.source}))}catch{/* no durable tab state; current page still works */}
  return post({...payload,action,issue});
 }
-function choicePrompt(){
- // The homepage welcome is an independent, non-tracking entrance. Defer only
- // the optional prompt while its native modal is active; never decide consent.
- if(document.documentElement.hasAttribute('data-welcome-active')){consentCard?.remove();consentCard=null;return}
- const cookie=cookies();
- const eligible=websitePath(location.pathname)&&!location.pathname.startsWith('/corner')&&allowedHost()&&!privacyBlocked()&&!cookie.vm_track_session&&!cookie.corner_session;
+function choicePrompt(force=false){
+ const explicit=force===true,cookie=cookies();
+ if(document.documentElement.hasAttribute('data-welcome-active')||document.documentElement.hasAttribute('data-experience-modal')){consentCard?.remove();consentCard=null;return}
+ const eligible=websitePath(location.pathname)&&!location.pathname.startsWith('/corner')&&allowedHost()&&!cookie.vm_track_session&&!cookie.corner_session;
  const decided=cookie[CONSENT_COOKIE]==='allow'||cookie[CONSENT_COOKIE]==='deny';
  let deferred=false;try{deferred=sessionStorage.getItem('vm_site_consent_deferred')==='1'}catch{/* Optional session hint only. */}
- if(!eligible||decided||deferred){consentCard?.remove();consentCard=null;return}
- if(consentCard?.isConnected)return;
- const style='website-analytics.css';
- if(!document.querySelector('link[data-site-preferences-style]')){
-   const link=document.createElement('link');link.rel='stylesheet';link.href='/'+style;link.dataset.sitePreferencesStyle='';document.head.append(link);
- }
- const card=document.createElement('aside');
- card.className='website-analytics-consent';
+ if(!eligible||(!explicit&&(decided||deferred||privacyBlocked()))){consentCard?.remove();consentCard=null;return}
+ if(consentCard?.isConnected){if(explicit){const button=consentCard.querySelector('[data-consent-settings]');if(button?.getAttribute('aria-expanded')!=='true')button?.click();button?.focus()}return}
+ if(!document.querySelector('link[data-site-preferences-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/website-analytics.css';link.dataset.sitePreferencesStyle='';document.head.append(link)}
+ const card=document.createElement('aside');card.className='website-analytics-consent privacy-lens';
  card.setAttribute('aria-label','Optional website analytics preference');
- card.innerHTML='<p class="site-consent-kicker">YOUR PRIVACY, YOUR CHOICE</p>'+
-  '<h2>Help improve this website?</h2>'+
-  '<p>Allow optional first-party page and reading signals. No personal profiles, typed text, advertising trackers or Google transmission.</p>'+
-  '<div class="site-consent-actions"><button type="button" data-consent-allow>Allow analytics</button><button type="button" data-consent-deny>Keep off</button></div>'+
-  '<div class="site-consent-foot"><a href="/cookies">Cookie details</a><a href="/privacy">Privacy notice</a><a href="/track" aria-label="Private owner analytics dashboard">Owner /track</a><button type="button" data-consent-later>Not now</button></div>';
+ card.innerHTML='<div class="privacy-lens-top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 9v11c0 8-6 13-13 16C13 33 7 28 7 20V9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 20 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>PRIVACY LENS</span><button type="button" data-consent-later aria-label="Close privacy preferences">×</button></div>'+
+ '<h2>Your space.<br><em>Your privacy.</em></h2><p>Optional analytics help improve the website. They are off unless you choose to allow them.</p>'+
+ '<div class="privacy-lens-facts"><span>✓ No advertising trackers</span><span>✓ No personal profiling</span><span>✓ Your choice, always</span></div>'+
+ '<div class="site-consent-actions"><button type="button" data-consent-deny>Keep off</button><button type="button" data-consent-allow>Allow analytics</button></div>'+
+ '<button type="button" class="privacy-lens-settings" data-consent-settings aria-expanded="false">Personalize preferences</button>'+
+ '<div class="privacy-lens-detail" hidden><p><strong>Site essentials</strong><br>Authentication and local preferences are separate from optional analytics.</p><label class="privacy-lens-toggle"><input type="checkbox" data-consent-toggle> Website analytics</label><p>Accepted observations expire after 90 days. You can change your choice at any time.</p><button type="button" data-consent-save>Save preferences</button></div>'+
+ '<p data-privacy-signal role="status"></p><div class="site-consent-foot"><a href="/cookies">Cookie details</a><a href="/privacy">Privacy notice</a><a href="/track" aria-label="Private owner analytics dashboard">Owner /track</a></div>';
  const end=()=>{card.remove();if(consentCard===card)consentCard=null};
- card.querySelector('[data-consent-allow]').addEventListener('click',()=>{end();void choose('allow')});
+ const toggle=card.querySelector('[data-consent-toggle]'),allow=card.querySelector('[data-consent-allow]'),settings=card.querySelector('[data-consent-settings]'),detail=card.querySelector('.privacy-lens-detail');
+ toggle.checked=permitted();toggle.disabled=privacyBlocked();allow.disabled=privacyBlocked();
+ if(privacyBlocked())card.querySelector('[data-privacy-signal]').textContent='Your browser privacy signal keeps optional analytics off.';
+ allow.addEventListener('click',()=>{end();void choose('allow')});
  card.querySelector('[data-consent-deny]').addEventListener('click',()=>{end();void choose('deny')});
  card.querySelector('[data-consent-later]').addEventListener('click',()=>{try{sessionStorage.setItem('vm_site_consent_deferred','1')}catch{/* Non-persistent fallback is fine. */}end()});
+ settings.addEventListener('click',()=>{detail.hidden=!detail.hidden;settings.setAttribute('aria-expanded',String(!detail.hidden))});
+ card.querySelector('[data-consent-save]').addEventListener('click',()=>{const decision=toggle.checked&&!privacyBlocked()?'allow':'deny';end();void choose(decision)});
+ card.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();card.querySelector('[data-consent-later]').click()}});
  document.body.append(card);consentCard=card;
+ if(explicit){settings.click();settings.focus()}
 }
 function stop(){clearInterval(timer);timer=null;current=null;rawPath='';contactStarted=false}
 function measure(){
@@ -75,6 +78,7 @@ export function route(){
  current={v:1,view:token(),journey:journey.id,created:journey.created,path,device:journey.device,source:journey.source,depth:0,activeMs:0,section:'main'};rawPath=location.pathname;lastTick=lastAction=Date.now();lastDepth=-1;engaged=false;send();timer=setInterval(tick,1000);
 }
 async function choose(choice){
+ if(choice==='allow'&&privacyBlocked()){stateUI('Your browser privacy signal keeps website analytics off.');return}
  let journey=current?.journey;try{journey ||= JSON.parse(sessionStorage.getItem(KEY)||'null')?.id||sessionStorage.getItem('vm_site_pending_delete')}catch{/* no prior state */}
  document.cookie=CONSENT_COOKIE+'='+choice+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
  consentCard?.remove();consentCard=null;
@@ -85,6 +89,9 @@ async function choose(choice){
 function activity(){if(current&&Date.now()-lastAction>=1800000){send();stop();route()}lastAction=Date.now()}
 for(const name of ['pointerdown','scroll','keydown','touchstart'])addEventListener(name,activity,{passive:true});
 addEventListener('vm:welcome-closed',choicePrompt);
+addEventListener('vm:experience-modal',choicePrompt);
+addEventListener('vm:experience-closed',choicePrompt);
+addEventListener('vm:open-privacy',()=>choicePrompt(true));
 addEventListener('vm:site-route',route);addEventListener('popstate',()=>queueMicrotask(route));
 addEventListener('pagehide',()=>{send();stop()});addEventListener('pageshow',event=>{if(event.persisted)route()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else{lastTick=Date.now();activity();route()}});

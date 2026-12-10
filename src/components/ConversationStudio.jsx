@@ -2,7 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {FiArrowLeft,FiArrowRight,FiArrowUpRight,FiCheckCircle,FiCopy,FiMail,FiShield} from 'react-icons/fi';
 import {CONVERSATIONS,conversationFields,validateConversation,COMPANY_SITE} from '../../shared/experience.mjs';
-import {ExperienceFields,ExperienceIcon,useExperienceMotion} from './ExperienceFields.jsx';
+import {ExperienceFields,ExperienceIcon} from './ExperienceFields.jsx';
+import {useExperienceMotion} from './useExperienceMotion.js';
 import {useToast} from '../Resilience.jsx';
 import './FounderExperience.css';
 function initial(search){const p=new URLSearchParams(search),kind={'PakkaFollow Support':'Support','PakkaFollow Billing':'Billing','PakkaFollow Enquiry':'Product enquiry'}[p.get('reason')];return {channel:kind?'personal':p.get('channel')==='kravia'?'kravia':'personal',purpose:kind?'pakkafollow':'',answers:kind?{kind}:{}}}

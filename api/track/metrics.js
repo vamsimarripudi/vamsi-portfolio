@@ -1,3 +1,4 @@
+import {publicFeedback,privateFeedback} from '../../server/feedback-handler.js';
 import websiteCollector from '../../server/site-analytics-handler.js';
 import analytics from '../../server/track-analytics-handler.js';
 import { json, query, requireOwner } from '../lib/track.js';
@@ -5,6 +6,8 @@ import publicEVSurvey from '../../server/ev-survey-public-handler.js';
 import privateEVSurvey from '../../server/ev-survey-private-handler.js';
 
 export default async function handler(req, res) {
+  if (req.query?.view === 'feedback-public') return publicFeedback(req,res);
+  if (req.query?.view === 'feedback-private') return privateFeedback(req,res);
   if (req.query?.view === 'site-events') return websiteCollector(req, res);
   // Keep EV research within the current Vercel Hobby serverless-function budget.
   if (req.query?.view === 'ev-public') return publicEVSurvey(req, res);

@@ -1,0 +1,6 @@
+# Portfolio 4.2 Founder & Experience Edition
+- Eleven distinct purpose schemas, conditional VidyaLuma fields, review and explicit transfer. The corporate channel relays only to the existing official corporate API, not the personal database. Public product catalogue is sourced from corporate repository ad0752e, and the logo is the unmodified approved asset. Downstream role-specific Office assignment and email delivery are not verified here.
+- Personal greetings/Corner messages can omit email; no confirmation or reply without an email. Legacy personal enquiry API preserved; historical hiring records remain searchable.
+- Independent private feedback storage, six category schemas, optional page/device context, voluntarily attached compressed JPEG, owner-only read, status/priority and reply audit, retention cleanup. Apply additive migration before release.
+- Privacy Lens preserves the same opt-in consent, withdrawal and privacy signals. Unified dock connects communication, feedback, privacy and motion. Welcome Ritual remains intact.
+- Dates are preferences, not reservations. No microphone capture: the existing security policy denies microphone access. Browser tests use fixtures, not real customer enquiries; production corporate submission/Office assignment requires authorized end-to-end verification.

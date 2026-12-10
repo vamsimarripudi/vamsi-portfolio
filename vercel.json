@@ -131,6 +131,18 @@
     {
       "source": "/track/ev-surveys",
       "destination": "/track/index.html"
+    },
+    {
+      "source": "/api/feedback",
+      "destination": "/api/track/metrics?view=feedback-public"
+    },
+    {
+      "source": "/api/track/feedback",
+      "destination": "/api/track/metrics?view=feedback-private"
+    },
+    {
+      "source": "/track/feedback",
+      "destination": "/track/index.html"
     }
   ],
   "crons": [

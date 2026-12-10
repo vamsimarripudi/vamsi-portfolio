@@ -1,6 +1,7 @@
 import SiteMeasurement from './SiteMeasurement.jsx';
 import CinematicHome from './components/CinematicHome.jsx';
 import ConversationStudio from './components/ConversationStudio.jsx';
+import ExperienceDock from './components/ExperienceDock.jsx';
 import { FounderDesk, KraviaProfile } from './components/FounderDesk.jsx';
 import WelcomeRitual from './components/WelcomeRitual.jsx';
 import { PublicRouteMotion, PublicMotionSettings } from './components/PublicRouteMotion.jsx';
@@ -15,7 +16,7 @@ import './PortfolioFour.css';
 import './PersonalPages.css';
 import './PortfolioPolish.css';
 import './PakkaFollowBrand.css';
-import { AppErrorBoundary, NetworkWatcher, normalizeAppError, ToastProvider, useToast, UtilityPage } from './Resilience.jsx';
+import { AppErrorBoundary, NetworkWatcher, ToastProvider, useToast, UtilityPage } from './Resilience.jsx';
 import { SITE_IDENTITY, SITE_URL, pageDescriptions, faqItems } from './seo.js';
 import { PRIVACY, privacySections } from './privacy.js';
 import LegalDocument from './LegalDocument.jsx';
@@ -364,6 +365,6 @@ function AppShell(){
   const knownPaths=['/','/now','/work','/engineering','/lab','/writing','/about','/journey','/resume','/uses','/contact','/kravia','/legal','/privacy','/terms','/cookies','/faq','/changelog','/ev-survey'];
   const knownDynamic=projects.some(project=>pathname===`/work/${project.slug}`)||posts.some(post=>pathname===`/writing/${post.slug}`);
   const utility=utilityPaths.includes(pathname)||(!knownPaths.includes(pathname)&&!knownDynamic);
-  return <>{!utility&&<><SiteMeasurement/><ScrollTop/><ScrollProgress/><Header/><MobileQuickNav/><PublicRouteMotion/></>}<Routes><Route path="/" element={<Home/>}/><Route path="/now" element={<Now/>}/><Route path="/work" element={<Work/>}/><Route path="/work/:slug" element={<Case/>}/><Route path="/engineering" element={<Engineering/>}/><Route path="/lab" element={<Lab/>}/><Route path="/writing" element={<Writing/>}/><Route path="/writing/:slug" element={<Post/>}/><Route path="/about" element={<About/>}/><Route path="/journey" element={<Journey/>}/><Route path="/resume" element={<Resume/>}/><Route path="/uses" element={<Uses/>}/><Route path="/contact" element={<Contact/>}/><Route path="/kravia" element={<Kravia/>}/><Route path="/legal" element={<LegalCenter/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="/terms" element={<Terms/>}/><Route path="/cookies" element={<Cookies/>}/><Route path="/faq" element={<FAQ/>}/><Route path="/changelog" element={<Changelog/>}/><Route path="/birthday" element={<BirthdayPage/>}/><Route path="/birthday/:shareId" element={<BirthdayPage/>}/><Route path="/ev-survey" element={<EVSurvey/>}/><Route path="/track/*" element={<TrackApp/>}/><Route path="/not-found" element={<UtilityPage kind="not-found"/>}/><Route path="/offline" element={<UtilityPage kind="offline"/>}/><Route path="/error" element={<UtilityPage kind="error"/>}/><Route path="/maintenance" element={<UtilityPage kind="maintenance"/>}/><Route path="/rate-limited" element={<UtilityPage kind="rate-limited"/>}/><Route path="*" element={<NotFound/>}/></Routes>{!utility&&<Footer/>}{pathname==='/'&&<WelcomeRitual/>}</>;
+  return <>{!utility&&<><SiteMeasurement/><ScrollTop/><ScrollProgress/><Header/><MobileQuickNav/><PublicRouteMotion/></>}<Routes><Route path="/" element={<Home/>}/><Route path="/now" element={<Now/>}/><Route path="/work" element={<Work/>}/><Route path="/work/:slug" element={<Case/>}/><Route path="/engineering" element={<Engineering/>}/><Route path="/lab" element={<Lab/>}/><Route path="/writing" element={<Writing/>}/><Route path="/writing/:slug" element={<Post/>}/><Route path="/about" element={<About/>}/><Route path="/journey" element={<Journey/>}/><Route path="/resume" element={<Resume/>}/><Route path="/uses" element={<Uses/>}/><Route path="/contact" element={<Contact/>}/><Route path="/kravia" element={<Kravia/>}/><Route path="/legal" element={<LegalCenter/>}/><Route path="/privacy" element={<Privacy/>}/><Route path="/terms" element={<Terms/>}/><Route path="/cookies" element={<Cookies/>}/><Route path="/faq" element={<FAQ/>}/><Route path="/changelog" element={<Changelog/>}/><Route path="/birthday" element={<BirthdayPage/>}/><Route path="/birthday/:shareId" element={<BirthdayPage/>}/><Route path="/ev-survey" element={<EVSurvey/>}/><Route path="/track/*" element={<TrackApp/>}/><Route path="/not-found" element={<UtilityPage kind="not-found"/>}/><Route path="/offline" element={<UtilityPage kind="offline"/>}/><Route path="/error" element={<UtilityPage kind="error"/>}/><Route path="/maintenance" element={<UtilityPage kind="maintenance"/>}/><Route path="/rate-limited" element={<UtilityPage kind="rate-limited"/>}/><Route path="*" element={<NotFound/>}/></Routes>{!utility&&<Footer/>}{!utility&&<ExperienceDock/>}{pathname==='/'&&<WelcomeRitual/>}</>;
 }
 export default function App(){return <ToastProvider><AppErrorBoundary><NetworkWatcher/><AppShell/></AppErrorBoundary></ToastProvider>}

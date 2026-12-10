@@ -1,3 +1,4 @@
+import {cleanupFeedback} from '../../../server/feedback-store.js';
 import {cleanupWebsite} from '../../../server/site-analytics-store.js';
 import {cleanupSurveyData} from '../../../server/ev-survey-store.js';
 import { createActivity, createEmailEvent, emailShell, json, query, sendResend, TRACK_OWNER_EMAIL } from '../../lib/track.js';
@@ -42,7 +43,8 @@ export default async function handler(req, res) {
     let analyticsCleanup='complete';try{await cleanupWebsite(sql)}catch{analyticsCleanup='failed';console.error('website.analytics.cleanup.failed')}
     let surveyCleanup = 'complete';
     try { await cleanupSurveyData(); } catch { surveyCleanup = 'failed'; console.error('ev-survey.retention.cleanup.failed'); }
-    return json(res, 200, { ok: true, processed: due.length, analyticsCleanup, surveyCleanup });
+    let feedbackCleanup='complete';try{await cleanupFeedback(sql)}catch{feedbackCleanup='failed';console.error('feedback.cleanup.failed')}
+    return json(res, 200, { ok: true, processed: due.length, analyticsCleanup, surveyCleanup, feedbackCleanup });
   } catch (error) {
     console.error('track.cron.followups.failed', { message: error instanceof Error ? error.message : 'unknown' });
     return json(res, 503, { ok: false, message: 'Follow-up processing is temporarily unavailable.' });

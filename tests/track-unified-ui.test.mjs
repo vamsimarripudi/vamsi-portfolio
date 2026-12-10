@@ -23,7 +23,7 @@ test('website measurement remains opt-in and report never fabricates visitor cou
  const style=source('public/website-analytics.css');
  const report=source('src/WebsiteAnalytics.jsx');
  const backend=source('server/site-analytics-handler.js');
- assert.match(script,/function choicePrompt\(\)/);
+ assert.match(script,/function choicePrompt\(force=false\)/);
  assert.match(script,/data-consent-allow/);
  assert.match(script,/data-consent-deny/);
  assert.match(script,/CONSENT_COOKIE\]\s*===\s*'allow'/);
