@@ -31,7 +31,8 @@ test('authentic PakkaFollow logo appears across the portfolio product surfaces',
 
 test('the personal portfolio VM site logo remains independent', () => {
   const source = app();
-  assert.ok(source.includes('className="wordmark"'));
+  assert.match(source,/className="wordmark cinematic-wordmark"[^>]*>\s*<img src="\/vm-mark\.svg"/);
+  assert.match(source,/className="footer-brand"[^>]*>\s*<img src="\/vm-mark\.svg"/);
   const vm = read('public/vm-mark.svg').toString('utf8');
   assert.ok(vm.includes('VM monogram'));
   assert.doesNotMatch(vm, /PakkaFollow/);
