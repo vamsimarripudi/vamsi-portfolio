@@ -162,6 +162,31 @@
       ],
       "destination": "https://vamsimarripudi.me/$1",
       "permanent": true
+    },
+    {
+      "source": "/work/nxtwatch",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/jobby-app",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/backend-twitter-clone-db",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/multistep-form",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/quiz-game",
+      "destination": "/work",
+      "permanent": true
     }
   ]
 }

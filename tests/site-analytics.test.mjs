@@ -13,7 +13,7 @@ const response=()=>({headers:{},status(n){this.statusCode=n;return this},setHead
 const now=new Date('2026-10-13T10:00:00Z');
 
 test('public website scope includes portfolio and grouped Corner, rejects private routes and personal URLs',()=>{
- for(const path of ['/','/work','/work/nxtwatch','/writing','/contact','/resume'])assert.equal(websitePath(path),path);
+ for(const path of ['/','/work','/work/event-management','/writing','/contact','/resume'])assert.equal(websitePath(path),path);
  assert.equal(websitePath('/corner/post/a-public-post'),'/corner/post/:story');
  for(const path of ['/track','/track/analytics','/track/enquiries/VM-ENQ-PRIVATE','/corner/admin','/corner/profile','/api/track','/birthday/private-id','/contact?email=a','/work%2fnxtwatch','/does-not-exist'])assert.equal(websitePath(path),null,path);
  for(const edit of [{email:'private@example.test'},{path:'/track'},{path:['/']},{view:[id(1)]},{activeMs:Infinity},{depth:37},{section:'private text'},{source:'https://private.example'},{action:'contact_success'}])assert.throws(()=>validateWebsiteSignal({...signal(1,1),...edit}));
@@ -50,11 +50,11 @@ test('website report has ordered home→work→contact→success and does not re
  const {db,sql}=await siteDatabase();try{await ensureWebsiteSchema(sql,true);
   for(let i=1;i<=40;i++){
    const base=new Date('2026-10-12T05:00:00Z');await collectWebsite(signal(i*10,i),{sql,secret,now:base});
-   if(i<=30)await collectWebsite(signal(i*10+1,i,'/work/nxtwatch'),{sql,secret,now:new Date(+base+1000)});
+   if(i<=30)await collectWebsite(signal(i*10+1,i,'/work/event-management'),{sql,secret,now:new Date(+base+1000)});
    if(i<=20){const p=signal(i*10+2,i,'/contact',{action:'contact_start'});await collectWebsite(p,{sql,secret,now:new Date(+base+2000)});if(i<=10)await collectWebsite({...p,action:'contact_success',activeMs:15000,depth:90},{sql,secret,now:new Date(+base+17000)})}
   }
   const report=await loadWebsiteAnalytics({source:'website',range:'custom',start:'2026-10-12',end:'2026-10-12',compare:'none'},{sql,now,initialize:s=>ensureWebsiteSchema(s,true)});
-  assert.deepEqual(report.funnels[0].steps.map(x=>x.value),[40,30,20,10]);assert.deepEqual(report.funnels[1].steps.map(x=>x.value),[20,20,10]);assert.equal(report.metrics[0].value,90);assert.equal(report.audience.journeys,40);assert.ok(report.pages.some(p=>p.path==='/work/nxtwatch'));
+  assert.deepEqual(report.funnels[0].steps.map(x=>x.value),[40,30,20,10]);assert.deepEqual(report.funnels[1].steps.map(x=>x.value),[20,20,10]);assert.equal(report.metrics[0].value,90);assert.equal(report.audience.journeys,40);assert.ok(report.pages.some(p=>p.path==='/work/event-management'));
   for(const key of ['view_key','journey_key','private@example','vm_track_session'])assert.ok(!JSON.stringify(report).includes(key));assert.equal(report.source,'website');
   const [before]=await sql.query('SELECT count(*)::int n FROM site_analytics_views');await loadWebsiteAnalytics({source:'website',range:'7d'},{sql,now,initialize:s=>ensureWebsiteSchema(s,true)});assert.equal((await sql.query('SELECT count(*)::int n FROM site_analytics_views'))[0].n,before.n);
  }finally{await db.close()}

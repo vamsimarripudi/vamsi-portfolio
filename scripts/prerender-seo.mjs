@@ -28,8 +28,8 @@ function noScriptContent(route, meta) {
     '/about': '<p>Vamsi Marripudi is a full-stack developer working across frontend interfaces, backend systems, APIs, databases, infrastructure and AI-assisted application workflows.</p>',
     '/journey': '<p>Vamsi Marripudi is a full-stack developer working across frontend interfaces, backend systems, APIs, databases, infrastructure and AI-assisted application workflows.</p>',
     '/engineering': '<p>Engineering work includes product flow, frontend behavior, backend APIs, identity, data, cloud infrastructure and practical integration decisions.</p>',
-    '/now': '<p>PakkaFollow is in development and undergoing pre-launch verification. A separate new product is in the planning stage; its details have not been announced.</p>',
-    '/work': '<p>Current independent product PakkaFollow (https://pakkafollow.vamsimarripudi.me/) is in development and undergoing release verification. A separate product concept is in early planning. Earlier projects include Event Management, Nxtwatch, Jobby App, Backend Twitter Clone DB, Multistep Form and Quiz Game.</p>'
+    '/now': '<p>PakkaFollow is in development and undergoing pre-launch verification. Event Management is a selected engineering project.</p>',
+    '/work': '<p>Current independent product PakkaFollow (https://pakkafollow.vamsimarripudi.me/) is in development and undergoing release verification. The other selected project is Event Management.</p>'
   };
   const faq = route === '/faq' ?
     '<section aria-label="Frequently asked questions">' +

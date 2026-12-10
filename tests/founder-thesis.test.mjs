@@ -10,7 +10,7 @@ test('fifteen substantive chapters, five stages and ninety reviewed questions ha
 });
 test('approved ambitions stay explicitly aspirational and not invented current achievements',()=>{
  assert.equal(THESIS.target,'₹500 crore');assert.equal(THESIS.targetDate,'November 2031');assert.match(THESIS.targetNote,/not the company’s present valuation/);assert.equal(THESIS.schoolTarget,'100 schools');assert.match(THESIS.schoolNote,/Not a statement of existing customers/);assert.equal(THESIS.incorporation,'1 July 2026');assert.equal(TARGETS.length,9);
- assert.ok(ROADMAP[0].year==='2026–2027'&&ROADMAP.at(-1).year==='2030–2031');assert.deepEqual(PUBLIC_PRODUCTS,PRODUCTS);assert.deepEqual(PUBLIC_PRODUCTS.map(p=>p.status),['Active','Public beta','Coming soon','Coming soon']);assert.ok(staticRouteMeta['/kravia']&&!staticRouteMeta['/kravia'].noindex);
+ assert.ok(ROADMAP[0].year==='2026–2027'&&ROADMAP.at(-1).year==='2030–2031');assert.deepEqual(PUBLIC_PRODUCTS,PRODUCTS);assert.deepEqual(PUBLIC_PRODUCTS.map(p=>p.status),['Active']);assert.deepEqual(PUBLIC_PRODUCTS.map(p=>p.name),['VidyaLuma']);assert.ok(staticRouteMeta['/kravia']&&!staticRouteMeta['/kravia'].noindex);
 });
 test('local search supports categories, multiple keywords, whitespace and no results',()=>{
  assert.equal(findQuestions().length,90);assert.equal(findQuestions('','ai').length,6);assert.ok(findQuestions('  ₹500   crore ').some(q=>q.question.includes('₹500 crore')));assert.equal(findQuestions('zzzzunmatched').length,0);assert.equal(findQuestions('valuation','ai').length,0);assert.equal(chapterId('roadmap'),'roadmap');assert.equal(chapterId('unknown'),null);

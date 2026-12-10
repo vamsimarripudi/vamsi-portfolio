@@ -16,7 +16,7 @@ test('quick navigation and live work are accessible without changing private rou
   assert.match(app,/id="now" className="now-ledger"/);
   assert.match(read('src/components/CinematicHome.jsx'),/Current focus: PakkaFollow/);
   assert.match(app,/In development/);
-  assert.match(app,/Planning · Upcoming product/);
+  assert.match(app,/Engineering · Event Management/);
   assert.match(app,/path="\/track\/\*"/);
 });
 test('color identity and reduced-motion safety are preserved',()=>{
@@ -26,3 +26,5 @@ test('color identity and reduced-motion safety are preserved',()=>{
   assert.match(styles,/\.visitor-route-options button\.is-selected/);
   assert.match(styles,/focus-visible/);
 });
+
+test('mobile navigation is delayed on the hero, swipeable and no longer hamburger based',()=>{assert.ok(app.includes('data-mobile-nav-visible'));assert.ok(app.includes("hero.getBoundingClientRect().bottom"));assert.ok(app.includes('className="mobile-nav-track"'));assert.doesNotMatch(app,/className="menu-button"/);assert.ok(app.includes('aria-label="Get in touch"'));assert.doesNotMatch(app.slice(app.indexOf('function Footer(){'),app.indexOf('const mobileLinks=')),/PublicMotionSettings|Motion preference/)});

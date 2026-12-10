@@ -8,7 +8,7 @@ permissions:
 jobs:
   cinematic:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -20,12 +20,14 @@ jobs:
       - run: npm run build
       - run: npm install --no-save --no-package-lock playwright@1.64.0
       - run: npx playwright install chromium --with-deps
+      - run: node scripts/verify-portfolio-refinement.mjs
       - run: node scripts/verify-cinematic-portfolio.mjs
       - run: node scripts/verify-welcome-ritual.mjs
       - run: node --test tests/founder-experience.test.mjs
       - run: node scripts/verify-founder-experience.mjs
       - run: node --test tests/founder-thesis.test.mjs
       - run: node scripts/verify-founder-thesis.mjs
+      - run: node --test tests/portfolio4-5-catalogue.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,4 +37,5 @@ jobs:
             screenshots/welcome/
             screenshots/founder/
             screenshots/thesis/
+            screenshots/refinement/
           if-no-files-found: ignore

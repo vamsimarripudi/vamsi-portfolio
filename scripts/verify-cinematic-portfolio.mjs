@@ -43,7 +43,11 @@ try{
   await page.getByRole('link',{name:'View my work'}).click();
   await page.waitForURL('**/work');
   await page.locator('[data-public-portfolio-marker]').waitFor({state:'attached'});
-  await page.getByRole('combobox',{name:'Motion preference'}).selectOption('cinematic');
+  await page.locator('main h1').waitFor();
+  const dock=page.getByRole('button',{name:'Visitor controls'});await dock.waitFor();await dock.click();
+  await page.waitForFunction(()=>document.querySelector('.experience-dock-button')?.getAttribute('aria-expanded')==='true');
+  await page.locator('.experience-dock-menu select[aria-label="Dock motion preference"]').selectOption('cinematic');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('portfolio-motion')),'cinematic');await dock.click();
   await page.locator('[data-project-card="pakkafollow"] a[href="/work/pakkafollow"]').click();
   await page.waitForURL('**/work/pakkafollow');
   await page.getByRole('heading',{name:'PakkaFollow',exact:true}).waitFor();
