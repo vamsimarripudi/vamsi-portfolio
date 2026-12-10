@@ -21,6 +21,7 @@ Vamsi Marripudi shares work involving product engineering, full-stack developmen
 - [Engineering](https://vamsimarripudi.me/engineering): Engineering approach and areas of practice
 - [Writing](https://vamsimarripudi.me/writing): Published engineering notes
 - [Now](https://vamsimarripudi.me/now): Public snapshot of current work
+- [The KRAVIA Thesis](https://vamsimarripudi.me/kravia): Founder’s perspective, official company purpose, AI and product philosophy, 2026–2031 strategic roadmap, clearly labeled ambitions and 60 company questions. Current official company information: https://kraviaprivatelimited.com/. The ₹500 crore valuation ambition is not a current valuation or forecast; the 100-school onboarding ambition is not an achieved customer count.
 - [FAQ](https://vamsimarripudi.me/faq): Public answers about work and contact
 - [Contact](https://vamsimarripudi.me/contact): Authorized contact channel
 - [Résumé](https://vamsimarripudi.me/resume): Public web résumé

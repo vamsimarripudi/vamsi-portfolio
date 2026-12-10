@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {SITE_URL,staticRouteMeta,faqItems} from '../src/seo.js';
 
+import {CHAPTERS,ALL_QUESTIONS,ROADMAP,THESIS} from '../shared/founder-thesis.mjs';
+
 const dist = new URL('../dist/',import.meta.url);
 const googleFile='google510099dc96bfffe4.html';
 const googleTag='HmBLPB0vMvd1yk_n2WeTumBnzn0QbPQ5HEQdTT48GEg';
@@ -45,6 +47,12 @@ for(const [q,a] of faqItems){
   assert.ok(faq.includes(q.replaceAll('&','&amp;').replaceAll('"','&quot;')), 'Visible FAQ question: '+q);
   assert.ok(faq.includes(a.replaceAll('&','&amp;').replaceAll('"','&quot;')), 'Visible FAQ answer: '+q);
 }
+const thesisHtml=await read('kravia/index.html');
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+for(const c of CHAPTERS){assert.ok(thesisHtml.includes('id="'+c.id+'"'),'Thesis chapter '+c.id);assert.ok(thesisHtml.includes(esc(c.paragraphs[0])))}
+for(const q of ALL_QUESTIONS){assert.ok(thesisHtml.includes(esc(q.question)));assert.ok(thesisHtml.includes(esc(q.answer)))}
+for(const r of ROADMAP)assert.ok(thesisHtml.includes(esc(r.year+' — '+r.title)));
+assert.ok(thesisHtml.includes(esc(THESIS.targetNote)));
 const creator=graphOf(await read('journey/index.html')).find(n=>n['@type']==='ProfilePage');
 assert.equal(creator.mainEntity['@id'],SITE_URL+'/#person');
 const nested=graphOf(await read('work/event-management/index.html')).find(n=>n['@type']==='BreadcrumbList');
