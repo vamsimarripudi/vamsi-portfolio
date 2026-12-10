@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
-import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiCheck,FiChevronDown,FiCompass,FiCopy,FiLayers,FiLink,FiPrinter,FiSearch,FiShield,FiTarget} from 'react-icons/fi';
+import {FiArrowRight,FiArrowUpRight,FiBookOpen,FiCheck,FiChevronDown,FiCompass,FiLayers,FiLink,FiPrinter,FiSearch,FiShield,FiTarget} from 'react-icons/fi';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {MOTION_EVENT,readMotionMode} from './motionPreferences.js';
@@ -14,8 +14,8 @@ function useThesisMotion(root){
   let context;
   const run=()=>{context?.revert();if(!root.current||prefersMinimal())return;const cinematic=readMotionMode()==='cinematic';
    context=gsap.context(()=>{
-    gsap.fromTo('.thesis-letter-lines > *',{y:cinematic?14:5,opacity:.84},{y:0,opacity:1,stagger:.09,duration:cinematic?.65:.3,ease:'power3.out',clearProps:'transform,opacity'});
-    root.current.querySelectorAll('.thesis-chapter-header,.thesis-roadmap-track,.thesis-ai-step,.thesis-product-node').forEach(el=>gsap.fromTo(el,{y:cinematic?13:5},{y:0,duration:cinematic?.48:.26,ease:'power2.out',clearProps:'transform',scrollTrigger:{trigger:el,start:'top 95%',once:true}}));
+    gsap.fromTo('.thesis-letter-lines > *',{y:cinematic?14:5,opacity:.84},{y:0,opacity:1,stagger:.09,duration:cinematic ? .65 : .3,ease:'power3.out',clearProps:'transform,opacity'});
+    root.current.querySelectorAll('.thesis-chapter-header,.thesis-roadmap-track,.thesis-ai-step,.thesis-product-node').forEach(el=>gsap.fromTo(el,{y:cinematic?13:5},{y:0,duration:cinematic ? .48 : .26,ease:'power2.out',clearProps:'transform',scrollTrigger:{trigger:el,start:'top 95%',once:true}}));
    },root.current);
   };
   run();const media=matchMedia('(prefers-reduced-motion: reduce)');media.addEventListener('change',run);window.addEventListener(MOTION_EVENT,run);

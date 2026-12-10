@@ -181,8 +181,9 @@ export const QUESTION_GROUPS=[
 ];
 export const ALL_QUESTIONS=QUESTION_GROUPS.flatMap(g=>g.items.map(q=>({...q,groupId:g.id,groupTitle:g.title})));
 export function findQuestions(query='',groupId='all'){
- const words=String(query).trim().toLowerCase().split(/\s+/).filter(Boolean);
- return ALL_QUESTIONS.filter(q=>(groupId==='all'||q.groupId===groupId)&&words.every(word=>(q.question+' '+q.answer+' '+q.groupTitle).toLowerCase().includes(word)));
+ const tokenize=value=>String(value).toLowerCase().match(/[\p{L}\p{N}₹]+/gu)||[];
+ const words=tokenize(query);
+ return ALL_QUESTIONS.filter(q=>{if(groupId!=='all'&&q.groupId!==groupId)return false;const tokens=tokenize(q.question+' '+q.answer+' '+q.groupTitle);return words.every(word=>tokens.some(token=>token.startsWith(word)))});
 }
 export function chapterId(value){return CHAPTERS.some(c=>c.id===value)?value:null}
 export const PUBLIC_PRODUCTS=PRODUCTS;
