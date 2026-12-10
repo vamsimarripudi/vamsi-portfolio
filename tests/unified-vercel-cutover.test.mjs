@@ -27,3 +27,16 @@ test('rejected Railway host or incomplete source cannot produce routing changes'
   }
   assert.throws(()=>renderUnifiedCutover({rewrites:[]},{railwayOrigin:origin}));
 });
+
+test('Render cutover moves Corner and portfolio APIs together while retaining frontend, headers and cron',()=>{
+ const host='https://portfolio-backend.onrender.com';
+ const next=renderUnifiedCutover(existing,{renderOrigin:host});
+ for(const path of ['/corner','/corner/:path*','/api/:path*'])assert.ok(next.rewrites.some(r=>r.source===path&&r.destination===host+path));
+ assert.deepEqual(next.headers,existing.headers);
+ assert.deepEqual(next.redirects,existing.redirects);
+ assert.deepEqual(next.crons,existing.crons);
+ assert.ok(next.rewrites.some(r=>r.source==='/track/feedback'));
+ assert.equal(renderUnifiedCutover(existing,{renderOrigin:host,verifiedRenderMaintenance:true}).crons.length,0);
+ for(const bad of ['http://portfolio.onrender.com','https://portfolio.onrender.com/path','https://evil.test'])assert.throws(()=>renderUnifiedCutover(existing,{renderOrigin:bad}));
+ assert.throws(()=>renderUnifiedCutover(existing,{renderOrigin:host,railwayOrigin:origin}));
+});
