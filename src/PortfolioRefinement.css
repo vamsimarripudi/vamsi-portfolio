@@ -46,31 +46,38 @@ html{overflow-x:clip}
 #root #main .contact-panel .copy-email{color:var(--ink)!important;border-color:var(--line)!important;background:transparent;margin:0;max-width:100%;min-height:44px;overflow-wrap:anywhere;text-align:left}
 #root #main .contact-panel .copy-email svg{flex:none}
 #root #main .contact-panel .copy-email:hover{color:var(--accent)!important}
-/* Compact directory: two short link rows per group where space permits. */
-#root .site-footer.polished-footer{display:block!important;width:min(calc(100% - 3rem),var(--max));margin:clamp(1.25rem,2.4vw,2rem) auto 0;padding:1rem 0 .8rem;background:transparent;border-top:1px solid var(--line);color:var(--ink)}
-#root .polished-footer>.footer-directory{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:clamp(.75rem,2vw,1.5rem)}
-#root .polished-footer .footer-identity{display:block;min-width:0}
-#root .polished-footer .footer-brand{display:inline-flex;align-items:center;gap:.45rem;font:750 1rem/1.35 Georgia,serif;color:var(--ink);min-height:36px;padding:0;max-width:100%}
-#root .polished-footer .footer-brand img{flex:none;width:32px;height:32px;border-radius:6px;object-fit:contain}
-#root .polished-footer .footer-brand span{overflow-wrap:anywhere;min-width:0}
-#root .polished-footer .footer-role{font-size:.72rem;font-weight:650;letter-spacing:.015em;color:var(--portfolio-accent-text,var(--accent));margin:.35rem 0 .4rem;line-height:1.45;overflow-wrap:anywhere}
-#root .polished-footer .footer-social{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;margin:.4rem 0 0}
-#root .polished-footer .footer-social a,#root .polished-footer .footer-back-top{display:grid;place-items:center;width:34px;height:34px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0;flex:none}
-#root .polished-footer .footer-social svg,#root .polished-footer .footer-back-top svg{width:16px;height:16px}
-#root .polished-footer .footer-column{display:block;width:auto;margin:0;padding:0;border:0;min-width:0}
-#root .polished-footer .footer-column>strong{display:block;font-size:.72rem;line-height:1.4;letter-spacing:.065em;text-transform:uppercase;color:var(--portfolio-accent-text,var(--accent));margin:0 0 .3rem;overflow-wrap:anywhere}
-#root .polished-footer .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem;align-items:start}
-#root .polished-footer .footer-column a,#root .polished-footer .footer-bottom nav a{display:inline-flex;align-items:center;min-height:30px;padding:.2rem 0;color:var(--muted);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere;min-width:0}
-#root .polished-footer .footer-column a:hover,#root .polished-footer .footer-bottom nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-/* Keep footer utilities outside the fixed visitor dock footprint without increasing footer height. */
-#root .polished-footer>.footer-bottom{margin-top:.85rem;padding-top:.65rem;padding-inline-end:max(0px,calc(84px - 50vw + 50%));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.35rem .8rem}
-#root .polished-footer .footer-copyright{display:block;width:auto;margin:0;color:var(--muted);font-size:.74rem;line-height:1.5}
-#root .polished-footer .footer-bottom nav{display:flex;flex-wrap:wrap;align-items:center;width:auto;order:0;gap:0 .75rem;margin:0;padding:0;border:0}
-#root .polished-footer .site-preferences-slot{display:block;min-width:0;width:auto;flex:0 1 auto;margin:0}
-#root .polished-footer .site-preferences-slot:empty{display:none}
-#root .polished-footer .site-preferences-slot:has(details[open]){flex:1 1 100%;order:4}
-#root .polished-footer :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-#root .polished-footer .footer-social a:hover,#root .polished-footer .footer-back-top:hover{border-color:var(--accent);color:var(--accent)}
+/* Signature Strip: quiet two-row closing signature, full directory on demand. */
+#root:has([data-public-portfolio-marker]) .site-footer.signature-footer,#root .site-footer.signature-footer{display:block!important;width:min(calc(100% - 3rem),var(--max));margin:clamp(1rem,2vw,1.5rem) auto 0;padding:10px 0 12px;background:transparent;border-top:1px solid var(--line);color:var(--ink)}
+#root .signature-footer>.footer-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem 1.3rem;align-items:start;margin:0;padding:.55rem 0 .9rem;border-bottom:1px solid var(--line)}
+#root .signature-footer>.footer-directory[hidden]{display:none!important}
+#root .signature-footer .footer-column{display:block;width:auto;order:0;margin:0;padding:0;border:0;min-width:0}
+#root .signature-footer .footer-column>strong{display:block;color:var(--portfolio-accent-text,var(--accent));font-size:.72rem;font-weight:650;letter-spacing:.055em;text-transform:uppercase;margin:0 0 .25rem}
+#root .signature-footer .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .65rem}
+#root .signature-footer .footer-links a,#root .signature-footer .footer-bottom nav a{display:inline-flex;align-items:center;color:var(--muted);font-size:.8rem;line-height:1.45;min-height:30px;min-width:0;padding:.15rem 0;overflow-wrap:anywhere;text-decoration:none}
+#root .signature-footer :is(.footer-links,.footer-bottom) a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#root .signature-footer>.signature-strip{display:block;width:100%;min-width:0;padding-inline-end:max(0px,calc(86px - 50vw + 50%));margin:0}
+#root .signature-footer .signature-main{display:flex;align-items:center;gap:.55rem 1rem;min-height:40px;min-width:0}
+#root .signature-footer .footer-brand{display:inline-flex;align-items:center;gap:.45rem;flex:1 1 auto;min-width:0;min-height:36px;padding:0;color:var(--ink)}
+#root .signature-footer .footer-brand img{width:28px;height:28px;flex:none;border-radius:5px;object-fit:contain}
+#root .signature-identity{display:grid;min-width:0;gap:2px}
+#root .signature-identity strong{font:750 .96rem/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+#root .signature-identity small{font-size:.7rem;font-weight:650;line-height:1.35;color:var(--portfolio-accent-text,var(--accent));letter-spacing:.025em;overflow-wrap:anywhere}
+#root .signature-footer :is(.signature-explore,.signature-privacy,.footer-back-top){display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:34px;border:0;border-radius:7px;color:var(--ink);background:transparent;cursor:pointer;font:inherit;font-size:.8rem;line-height:1.35;padding:.2rem .45rem}
+#root .signature-footer .signature-explore{flex:none;min-width:80px;font-weight:650}
+#root .signature-explore svg{width:14px;height:14px;flex:none;transition:transform .2s ease}
+#root .signature-explore[aria-expanded=true] svg{transform:rotate(180deg)}
+#root .signature-footer .footer-social{display:flex;align-items:center;justify-content:flex-end;flex:none;gap:.1rem;min-width:0;margin:0}
+#root .signature-footer :is(.footer-social a,.footer-back-top,.signature-privacy){display:grid;place-items:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);flex:none}
+#root .signature-footer :is(.footer-social a,.footer-back-top,.signature-privacy) svg{width:16px;height:16px;flex:none;transition:transform .2s ease}
+#root .signature-footer :is(.footer-social a,.footer-back-top,.signature-privacy,.signature-explore):hover{background:var(--surface);color:var(--ink)}
+#root .signature-footer :is(.footer-social a,.footer-back-top,.signature-privacy):hover svg{transform:translateY(-1px)}
+#root .signature-footer .signature-privacy{color:var(--portfolio-accent-text,var(--accent))}
+#root .signature-footer .footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 .6rem;margin-top:5px;padding-top:5px;border-top:1px solid var(--line);min-width:0}
+#root .signature-footer .footer-copyright{display:block;width:auto;max-width:100%;margin:0;color:var(--muted);font-size:.72rem;line-height:1.5}
+#root .signature-footer .footer-bottom nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 .65rem;order:0;width:auto;margin:0;padding:0;border:0;min-width:0}
+#root .signature-footer .site-preferences-slot{grid-column:1/-1;width:100%;min-width:0;margin:0}
+#root .signature-footer .site-preferences-slot:empty{display:none}
+#root .signature-footer :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #root .mobile-quick-nav[hidden]{display:none!important}
 #root .mobile-quick-nav{display:none}
 @media(max-width:840px){
@@ -88,15 +95,17 @@ html{overflow-x:clip}
  html[data-welcome-active] #root .mobile-quick-nav,html[data-experience-modal] #root .mobile-quick-nav,body.dialog-open #root .mobile-quick-nav{visibility:hidden}
  #root .experience-dock{bottom:max(15px,env(safe-area-inset-bottom));right:12px}
  html[data-mobile-nav-visible] #root .experience-dock{bottom:calc(79px + env(safe-area-inset-bottom))}
- #root .site-footer.polished-footer{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}
- #root .polished-footer>.footer-directory{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
- #root .polished-footer .footer-identity{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .75rem}#root .polished-footer .footer-role{margin:.2rem 0}#root .polished-footer .footer-social{margin:.2rem 0 0}
+ #root:has([data-public-portfolio-marker]) .site-footer.signature-footer,#root .site-footer.signature-footer{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}
+ #root .signature-footer>.footer-directory{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem .8rem}
+ #root .signature-footer>.signature-strip{padding-inline-end:0}
+ #root .signature-footer .signature-main{flex-wrap:wrap;gap:.15rem .5rem}
+ #root .signature-footer .footer-bottom{padding-inline-end:60px}
  #root .visitor-routes-compact .visitor-route-options{grid-template-columns:repeat(2,minmax(0,1fr))}
  #root:has([data-public-portfolio-marker]) #main .contact-panel{grid-template-columns:minmax(0,1fr);gap:.95rem}
  #root #main .visitor-routes-compact,#root .site-footer.polished-footer{width:min(calc(100% - 2rem),var(--max))}
 }
 @keyframes polished-nav-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
-@media(max-width:460px){#root .polished-header .cinematic-wordmark span{display:none!important}#root .polished-header .header-actions{gap:.1rem}#root .polished-footer>.footer-directory{grid-template-columns:minmax(0,1fr);gap:.5rem}#root .polished-footer .footer-column{display:grid;grid-template-columns:minmax(0,4.5rem) minmax(0,1fr);gap:.35rem;align-items:start}#root .polished-footer .footer-column>strong{padding-top:.45rem;margin:0}#root .polished-footer .footer-links{display:flex;flex-wrap:wrap;gap:0 .7rem}#root .polished-footer .footer-identity{padding-bottom:.45rem;border-bottom:1px solid var(--line)}#root .polished-footer .footer-bottom{align-items:flex-start}#root .visitor-routes-compact .visitor-route-options button{min-height:44px!important;padding:.5rem;font-size:.78rem}#root .visitor-routes-compact .visitor-route-outcome{padding:.75rem}#root .visitor-routes-compact .visitor-route-actions{flex-wrap:wrap}}
+@media(max-width:460px){#root .polished-header .cinematic-wordmark span{display:none!important}#root .polished-header .header-actions{gap:.1rem}#root .signature-footer>.footer-directory{grid-template-columns:minmax(0,1fr);gap:.6rem}#root .signature-footer .footer-column{display:grid;grid-template-columns:minmax(0,4.2rem) minmax(0,1fr);gap:.35rem;align-items:start}#root .signature-footer .footer-column>strong{padding-top:.7rem;margin:0}#root .signature-footer .footer-links{display:flex;flex-wrap:wrap;gap:0 .65rem}#root .signature-footer .signature-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .35rem}#root .signature-footer .footer-social{grid-column:1/-1;justify-content:flex-start;padding-inline-end:60px;flex-wrap:wrap}#root .signature-footer .footer-bottom{justify-content:flex-start}#root .visitor-routes-compact .visitor-route-options button{min-height:44px!important;padding:.5rem;font-size:.78rem}#root .visitor-routes-compact .visitor-route-outcome{padding:.75rem}#root .visitor-routes-compact .visitor-route-actions{flex-wrap:wrap}}
 @media(max-width:360px){#root .visitor-routes-compact .visitor-route-options{grid-template-columns:minmax(0,1fr)}#root .polished-header .header-contact{display:grid}}
 @media(prefers-reduced-motion:reduce){#root .mobile-quick-nav,#root .visitor-routes-compact *{animation:none!important;transition:none!important}}
 html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!important}
@@ -104,11 +113,15 @@ html[data-portfolio-motion=minimal] #root .mobile-quick-nav{animation:none!impor
 
 /* Keep icon controls available even on the smallest supported phone. */
 #root:has([data-public-portfolio-marker]) .site-header.polished-header .header-contact{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;font-size:inherit}
-/* The consent panel stays a working opt-in/withdrawal surface, not a promotional element. */
-#root .polished-footer .website-preferences{width:auto;max-width:100%;margin:0;padding:0 .5rem;background:transparent;color:var(--ink);border-color:var(--line);border-radius:7px;font-size:.76rem}#root .polished-footer .website-preferences[open]{padding:.65rem .85rem;background:var(--surface-raised,var(--surface))}
-#root .polished-footer .website-preferences summary{min-height:32px;cursor:pointer;font-size:.76rem;font-weight:600;line-height:1.4}
-#root .polished-footer .website-preferences p{color:var(--muted)!important}
-#root .polished-footer .website-preferences button{background:var(--bg);color:var(--ink);border-color:var(--line)}
-#root .polished-footer .website-preferences summary span{border-color:var(--line);font-size:.68rem;padding:1px 5px;margin-left:4px}
-@media(max-width:600px) and (min-width:461px){#root .polished-footer>.footer-directory{grid-template-columns:minmax(0,1fr);gap:.5rem}#root .polished-footer .footer-column{display:grid;grid-template-columns:minmax(0,5.5rem) minmax(0,1fr);gap:.4rem;align-items:start}#root .polished-footer .footer-column>strong{padding-top:.45rem;margin:0}#root .polished-footer .footer-links{display:flex;flex-wrap:wrap;gap:0 .8rem}}
-@media(pointer:coarse){#root .polished-footer .footer-column a,#root .polished-footer .footer-bottom nav a,#root .polished-footer .website-preferences summary{min-height:44px}#root .polished-footer .footer-social a,#root .polished-footer .footer-back-top{width:44px;height:44px;min-height:44px}}
+/* Detailed withdrawal and retention controls remain available inside Explore. */
+#root .signature-footer .website-preferences{width:fit-content;max-width:100%;margin:0;padding:.1rem .65rem;background:transparent;color:var(--ink);border-color:var(--line);border-radius:7px;font-size:.78rem}
+#root .signature-footer .website-preferences[open]{width:100%;padding:.65rem .85rem;background:var(--surface-raised,var(--surface))}
+#root .signature-footer .website-preferences summary{min-height:32px;cursor:pointer;font-size:.78rem;font-weight:600;line-height:1.45}
+#root .signature-footer .website-preferences p{color:var(--muted)!important}
+#root .signature-footer .website-preferences button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#root .signature-footer .website-preferences summary span{border-color:var(--line)}
+@media(max-width:700px){#root .signature-footer>.footer-directory{grid-template-columns:minmax(0,1fr);gap:.6rem}#root .signature-footer .footer-column{display:grid;grid-template-columns:minmax(0,4.8rem) minmax(0,1fr);gap:.5rem;align-items:start}#root .signature-footer .footer-column>strong{padding-top:.65rem;margin:0}#root .signature-footer .footer-links{display:flex;flex-wrap:wrap;gap:0 .8rem}}
+@media(pointer:coarse){#root .signature-footer :is(.footer-social a,.footer-back-top,.signature-privacy){width:44px;min-width:44px;height:44px;min-height:44px}#root .signature-footer :is(.signature-explore,.footer-links a,.footer-bottom nav a,.website-preferences summary,.footer-brand){min-height:44px}}
+@media(max-width:360px){#root .signature-footer .footer-social{padding-inline-end:0}#root .signature-footer .footer-bottom{padding-inline-end:52px;gap:0 .35rem}#root .signature-footer .footer-bottom nav{gap:0 .4rem}}
+@media(prefers-reduced-motion:reduce){#root .signature-footer *{transition:none!important;animation:none!important}}
+html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!important;animation:none!important}
