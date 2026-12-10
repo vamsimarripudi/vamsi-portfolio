@@ -4,12 +4,14 @@ import http from 'node:http';
 import { once } from 'node:events';
 import { dispatchPortfolioRequest,resolvePortfolioRoute } from '../corner/src/unified-dispatch.mjs';
 
-const apiRoutes=['/api/contact','/api/birthday','/api/track/auth/request','/api/track/auth/verify','/api/track/auth/session','/api/track/auth/logout','/api/track/enquiries','/api/track/metrics','/api/track/analytics','/api/track/ev-surveys','/api/track/cron/followups','/api/ev-survey','/api/website/events','/api/track/enquiries/VM-ENQ-2026-ABC123','/api/track/enquiries/VM-ENQ-2026-ABC123/actions','/api/track/enquiries/VM-ENQ-2026-ABC123/reply'];
+const apiRoutes=['/api/contact','/api/birthday','/api/track/auth/request','/api/track/auth/verify','/api/track/auth/session','/api/track/auth/logout','/api/track/enquiries','/api/track/metrics','/api/track/analytics','/api/track/ev-surveys','/api/track/cron/followups','/api/ev-survey','/api/website/events','/api/feedback','/api/track/feedback','/api/track/enquiries/VM-ENQ-2026-ABC123','/api/track/enquiries/VM-ENQ-2026-ABC123/actions','/api/track/enquiries/VM-ENQ-2026-ABC123/reply'];
 test('all existing portfolio, Tracker and EV API routes map to audited handlers',()=>{
  for(const path of apiRoutes)assert.ok(resolvePortfolioRoute(path)?.module,path);
  for(const path of ['/corner/api/health','/corner/api/admin/settings','/api/other','/api/track/enquiries/not-a-real-id','/api/track/enquiries/../auth/verify'])assert.equal(resolvePortfolioRoute(path),null);
  assert.equal(resolvePortfolioRoute('/api/birthday').forcedQuery.birthday,'1');
  assert.equal(resolvePortfolioRoute('/api/website/events').forcedQuery.view,'site-events');
+ assert.equal(resolvePortfolioRoute('/api/feedback').forcedQuery.view,'feedback-public');
+ assert.equal(resolvePortfolioRoute('/api/track/feedback').forcedQuery.view,'feedback-private');
 });
 async function local(handler,cb){
  const s=http.createServer(async(req,res)=>{
