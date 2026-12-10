@@ -49,3 +49,6 @@
  .website-analytics-consent>p:not(.site-consent-kicker){font-size:.74rem;line-height:1.4}
 }
 @media print{.website-analytics-consent,.website-preferences{display:none!important}}
+
+/* Safety net for module-loading order; no simultaneous welcome/consent overlays. */
+html[data-welcome-active] .website-analytics-consent{display:none!important}

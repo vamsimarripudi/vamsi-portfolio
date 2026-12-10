@@ -39,6 +39,8 @@ try {
  const portfolio='http://127.0.0.1:'+vite.httpServer.address().port;
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const auth=await browser.newContext({reducedMotion:'reduce'}),publicContext=await browser.newContext({reducedMotion:'reduce'});
+ // This suite measures underlying routes; the entrance has its own keyboard, zoom and reflow acceptance.
+ await publicContext.addInitScript(()=>sessionStorage.setItem('vm_welcome_seen_v1','1'));
  const login=await auth.newPage();await login.goto(corner+'/corner/admin');
  await login.locator('#admin-login input[name=email]').fill(owner);await login.locator('#admin-login input[name=password]').fill(secret);
  await login.locator('#admin-login button[type=submit]').click();await login.locator('.admin-shell').waitFor({timeout:12000});await login.close();
@@ -99,6 +101,7 @@ try {
  for(const mode of ['text-200','text-spacing','short-keyboard']){
   // Test-only bypass permits injection of user styles; production CSP is never changed.
   const overrideContext=await browser.newContext({bypassCSP:true,reducedMotion:'reduce'});
+  await overrideContext.addInitScript(()=>sessionStorage.setItem('vm_welcome_seen_v1','1'));
   const p=await overrideContext.newPage();await p.setViewportSize({width:mode==='short-keyboard'?390:320,height:mode==='short-keyboard'?360:640});
   for(const route of ['/corner/admin','/corner/login','/','/contact','/track']){
    await p.goto((route.startsWith('/corner')?corner:portfolio)+route,{waitUntil:'domcontentloaded'});await p.locator('h1:visible,h2:visible').first().waitFor();

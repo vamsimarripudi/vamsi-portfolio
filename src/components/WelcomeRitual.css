@@ -1,0 +1,73 @@
+/* The Welcome Ritual: a native, top-layer dialog independent of the portfolio layout. */
+html[data-welcome-active],html[data-welcome-active] body{overflow:hidden!important;overscroll-behavior:none}
+html[data-welcome-active] #root{scale:var(--welcome-depth,1);transform-origin:50% 0}
+.welcome-dialog{
+ --welcome-ink:#25221f;--welcome-muted:#63594f;--welcome-accent:#854b25;
+ --welcome-glass:linear-gradient(145deg,rgba(255,250,241,.96),rgba(239,228,213,.88));
+ --welcome-edge:#fffaf3;--welcome-button:#191c1b;--welcome-button-ink:#fff8ed;
+ position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ border:0;background:transparent;color:var(--welcome-ink);overflow:hidden;box-sizing:border-box;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.welcome-dialog[open]{display:grid;place-items:center}
+.welcome-dialog::backdrop{background:rgba(19,26,23,.26);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:welcome-blur-in .65s cubic-bezier(.22,.8,.24,1) both}
+.welcome-dialog[data-phase=closing]::backdrop{animation:welcome-blur-out .48s ease both}
+.welcome-dialog[data-motion=balanced]::backdrop{animation-duration:.3s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.welcome-dialog[data-motion=balanced][data-phase=closing]::backdrop{animation-duration:.24s}
+.welcome-dialog[data-motion=minimal]::backdrop{animation:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@keyframes welcome-blur-in{from{background:rgba(19,26,23,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}to{background:rgba(19,26,23,.26);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}}
+@keyframes welcome-blur-out{to{background:rgba(19,26,23,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+.welcome-reveal{--welcome-opening:0vmax;position:absolute;inset:0;pointer-events:none;opacity:0}
+.welcome-dialog[data-phase=closing] .welcome-reveal{opacity:1;background:radial-gradient(circle at 50% 50%,transparent 0 var(--welcome-opening),rgba(255,237,205,.12) calc(var(--welcome-opening) + 18px),transparent calc(var(--welcome-opening) + 60px))}
+.welcome-card{
+ position:relative;isolation:isolate;min-width:0;width:min(100%,31.5rem);
+ max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ border:1px solid var(--welcome-edge);border-radius:25px;background:var(--welcome-glass);
+ box-shadow:0 32px 100px -28px rgba(16,23,20,.55),0 1px 0 #fff9 inset,0 -1px 0 #93806b26 inset;
+ padding:clamp(1.35rem,4vw,2.25rem);translate:0 var(--welcome-drag,0px);
+}
+.welcome-card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at var(--welcome-x,50%) var(--welcome-y,8%),rgba(255,255,255,.58),transparent 58%)}
+.welcome-reflection{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 25%,#fff9 49%,transparent 66%);border-radius:inherit}
+.welcome-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;position:relative;z-index:1;min-width:0}
+.welcome-logo{width:58px;height:58px;border-radius:15px;box-shadow:0 8px 18px #17181625;flex:none;margin:.15rem 0 1.15rem}
+.welcome-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.welcome-close,.welcome-grab,.welcome-enter{font:inherit;cursor:pointer;touch-action:manipulation}
+.welcome-close{position:absolute;right:10px;top:10px;display:grid;place-items:center;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:color-mix(in srgb,var(--welcome-ink) 6%,transparent);color:var(--welcome-ink);transition:background .2s,transform .2s}
+.welcome-close svg{width:19px;height:19px}
+.welcome-grab{display:none}
+.welcome-kicker{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0 0 .8rem;color:var(--welcome-accent);text-transform:uppercase;font-size:.67rem;line-height:1.5;font-weight:750;letter-spacing:.15em;max-width:100%;overflow-wrap:anywhere}
+.welcome-kicker>span{width:18px;height:1px;background:currentColor;opacity:.5;flex:none}
+.welcome-time{display:grid;place-items:center;color:var(--welcome-accent);margin:.1rem 0 .55rem}
+.welcome-time svg{width:23px;height:23px;stroke-width:1.6}
+.welcome-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.65rem,4.2vw,2.65rem);font-weight:700;line-height:1.11;letter-spacing:-.045em;margin:0 0 .95rem;max-width:100%;overflow-wrap:anywhere}
+.welcome-title:focus{outline:none}
+.welcome-title>span,.welcome-title>em{display:block}
+.welcome-title em{font-weight:650;color:var(--welcome-accent);font-size:.93em;line-height:1.2}
+.welcome-word{display:inline-block}
+.welcome-description{max-width:34ch;color:var(--welcome-muted);font-size:1rem;line-height:1.65;margin:0 0 1.45rem;overflow-wrap:anywhere}
+.welcome-enter{position:relative;display:flex;align-items:center;justify-content:center;gap:.85rem;min-height:52px;width:100%;max-width:23rem;padding:.8rem 1rem;border:1px solid transparent;border-radius:13px;background:var(--welcome-button);color:var(--welcome-button-ink);font-weight:750;font-size:1rem;box-shadow:0 10px 25px -14px #17181680;transition:box-shadow .25s,background .25s;overflow-wrap:anywhere}
+.welcome-enter svg{width:18px;height:18px;flex:none;transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.welcome-enter:active{scale:.985}
+.welcome-foot{margin:1.15rem 0 0;font-size:.78rem;line-height:1.5;letter-spacing:.01em;color:var(--welcome-muted);overflow-wrap:anywhere}
+.welcome-dialog button:focus-visible{outline:3px solid var(--welcome-accent);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.welcome-enter:hover{box-shadow:0 14px 32px -13px #17181680}.welcome-enter:hover svg{transform:translateX(5px)}.welcome-close:hover{background:color-mix(in srgb,var(--welcome-ink) 12%,transparent);transform:rotate(8deg)}}
+:root[data-theme=dark] .welcome-dialog{--welcome-ink:#f6eee2;--welcome-muted:#d3c7b8;--welcome-accent:#f1bb83;--welcome-glass:linear-gradient(145deg,rgba(42,47,43,.96),rgba(26,32,29,.91));--welcome-edge:#a99a813d;--welcome-button:#f6eee2;--welcome-button-ink:#1a211d}
+:root[data-theme=dark] .welcome-card{box-shadow:0 32px 100px -25px #080d0b9c,0 1px 0 #ffffff25 inset}
+:root[data-theme=dark] .welcome-card:before{background:radial-gradient(ellipse at var(--welcome-x,50%) var(--welcome-y,8%),#f1bb831c,transparent 62%)}
+@media(max-width:840px){
+ .welcome-dialog[open]{align-items:end}
+ .welcome-dialog{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .welcome-card{width:min(100%,29rem);border-radius:24px;padding:2rem 1.25rem 1.35rem}
+ .welcome-grab{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;display:grid;place-items:center;width:74px;height:32px;touch-action:none;border:0;background:transparent}
+ .welcome-grab span{width:36px;height:4px;border-radius:99px;background:var(--welcome-muted);opacity:.45}
+ .welcome-title{font-size:clamp(1.65rem,7vw,2.3rem)}
+ .welcome-description{margin-bottom:1.15rem}
+ .welcome-logo{margin-bottom:.9rem;width:50px;height:50px}
+ .welcome-dialog::backdrop{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+}
+@media(max-width:360px){.welcome-card{padding-inline:.9rem}.welcome-kicker{letter-spacing:.07em;gap:.28rem}.welcome-kicker>span{width:10px}.welcome-title{font-size:1.65rem}}
+@media(max-height:480px){.welcome-card{padding-block:1.65rem 1rem}.welcome-logo{width:42px;height:42px;margin-bottom:.55rem}.welcome-time{margin:0 0 .3rem}.welcome-title{margin-bottom:.6rem}.welcome-description{margin-bottom:.75rem}.welcome-foot{margin-top:.7rem}}
+@media(prefers-reduced-motion:reduce){.welcome-dialog::backdrop,.welcome-dialog[data-phase=closing]::backdrop{animation:none!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.welcome-dialog *,.welcome-dialog *:before,.welcome-dialog *:after{animation:none!important;transition:none!important}.welcome-dialog .welcome-card,.welcome-dialog .welcome-enter{transform:none!important;translate:none!important;scale:none!important}html[data-welcome-active] #root{scale:none}}
+.welcome-dialog[data-motion=minimal] *,.welcome-dialog[data-motion=minimal] *:before,.welcome-dialog[data-motion=minimal] *:after{transition:none!important;animation:none!important}
+@media print{.welcome-dialog{display:none!important}}

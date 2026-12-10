@@ -18,6 +18,9 @@ function send(action='',issue=''){
  return post({...payload,action,issue});
 }
 function choicePrompt(){
+ // The homepage welcome is an independent, non-tracking entrance. Defer only
+ // the optional prompt while its native modal is active; never decide consent.
+ if(document.documentElement.hasAttribute('data-welcome-active')){consentCard?.remove();consentCard=null;return}
  const cookie=cookies();
  const eligible=websitePath(location.pathname)&&!location.pathname.startsWith('/corner')&&allowedHost()&&!privacyBlocked()&&!cookie.vm_track_session&&!cookie.corner_session;
  const decided=cookie[CONSENT_COOKIE]==='allow'||cookie[CONSENT_COOKIE]==='deny';
@@ -81,6 +84,7 @@ async function choose(choice){
 }
 function activity(){if(current&&Date.now()-lastAction>=1800000){send();stop();route()}lastAction=Date.now()}
 for(const name of ['pointerdown','scroll','keydown','touchstart'])addEventListener(name,activity,{passive:true});
+addEventListener('vm:welcome-closed',choicePrompt);
 addEventListener('vm:site-route',route);addEventListener('popstate',()=>queueMicrotask(route));
 addEventListener('pagehide',()=>{send();stop()});addEventListener('pageshow',event=>{if(event.persisted)route()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else{lastTick=Date.now();activity();route()}});

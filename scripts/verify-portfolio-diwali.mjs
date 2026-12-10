@@ -31,6 +31,8 @@ async function open(time, viewport={width:390,height:844}, options={}) {
     deviceScaleFactor:1,
     reducedMotion:options.reduced?'reduce':'no-preference',
   });
+  // Isolate the scheduled seasonal overlay; WelcomeRitual has independent browser acceptance.
+  await context.addInitScript(()=>sessionStorage.setItem('vm_welcome_seen_v1','1'));
   if(options.dark)await context.addInitScript(() => localStorage.setItem('theme','dark'));
   const page=await context.newPage();
   page.on('pageerror',e=>failures.push(e.message));
