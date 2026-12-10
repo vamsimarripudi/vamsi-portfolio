@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowDown, FiArrowRight, FiArrowUpRight, FiBookOpen, FiCode, FiGithub, FiHeart, FiInstagram, FiLinkedin, FiMail, FiUser, FiZap } from 'react-icons/fi';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { readMotionMode, MOTION_EVENT, writeMotionMode } from './PublicRouteMotion.jsx';
+import { readMotionMode, MOTION_EVENT, writeMotionMode } from './motionPreferences.js';
 import './CinematicHome.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -171,7 +171,7 @@ export default function CinematicHome({projects,profile}){
           <Link className="cinematic-button cinematic-button--primary" to="/work"><FiCode/> View my work <FiArrowRight/></Link>
           <a className="cinematic-button cinematic-button--secondary" href="/corner"><FiBookOpen/> Read at Vamsi’s Corner <FiArrowRight/></a>
         </div>
-        <div className="cinematic-social" data-cinema-enter>{social.map(([Icon,label,href])=><a key={label} href={href} aria-label={label} title={label} target={href.startsWith('mailto:')?undefined:'_blank'} rel="noreferrer"><Icon aria-hidden="true"/></a>)}</div>
+        <div className="cinematic-social" data-cinema-enter>{social.map(([Icon,label,href])=><a key={label} href={href} aria-label={label} title={label} target={href.startsWith('mailto:')?undefined:'_blank'} rel="noreferrer">{createElement(Icon,{'aria-hidden':true})}</a>)}</div>
       </div>
       <a className="cinematic-scroll" href="#cinematic-explore" aria-label="Explore more"><FiArrowDown/><span>Explore</span></a>
       <MotionControl mode={mode} setMode={setMode}/>
@@ -184,7 +184,7 @@ export default function CinematicHome({projects,profile}){
     </div>
     <section className="cinematic-explore" id="cinematic-explore" aria-label="Explore the portfolio">
       <div><header className="cinematic-section-heading"><FiCode/><div><h2>Explore</h2><p>A few places to get started.</p></div></header>
-      <div className="cinematic-chapters">{chapters.map(({title,subtitle,to,Icon,tone})=>{const body=<><span className={'cinematic-chapter-icon '+tone}><Icon/></span><div><strong>{title}</strong><small>{subtitle}</small></div><FiArrowRight className="cinematic-arrow"/></>;const props={className:'cinematic-chapter','data-cinema-card':true,onPointerMove:spotlight};return to==='/corner'?<a key={to} href={to} {...props}>{body}</a>:<Link key={to} to={to} {...props}>{body}</Link>})}</div></div>
+      <div className="cinematic-chapters">{chapters.map(({title,subtitle,to,Icon,tone})=>{const body=<><span className={'cinematic-chapter-icon '+tone}>{createElement(Icon,{'aria-hidden':true})}</span><div><strong>{title}</strong><small>{subtitle}</small></div><FiArrowRight className="cinematic-arrow"/></>;const props={className:'cinematic-chapter','data-cinema-card':true,onPointerMove:spotlight};return to==='/corner'?<a key={to} href={to} {...props}>{body}</a>:<Link key={to} to={to} {...props}>{body}</Link>})}</div></div>
       <div><header className="cinematic-section-heading"><FiBookOpen/><div><h2>From Vamsi’s Corner</h2><p>Latest thoughts, learnings and stories.</p></div><a href="/corner">All posts <FiArrowRight/></a></header><StoryCard/></div>
     </section>
   </div>;
