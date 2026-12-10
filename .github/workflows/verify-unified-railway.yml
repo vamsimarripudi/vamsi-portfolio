@@ -6,6 +6,11 @@ on:
       - 'corner/src/server.mjs'
       - 'Dockerfile.unified'
       - 'railway.unified.json'
+      - 'scripts/render-unified-vercel-cutover.mjs'
+      - 'tests/unified-vercel-cutover.test.mjs'
+      - 'corner/scripts/migrate-restore.mjs'
+      - 'corner/src/s3-client.mjs'
+      - 'corner/tests/migrate-restore.test.mjs'
       - 'tests/unified-railway-*.test.mjs'
       - '.github/workflows/verify-unified-railway.yml'
   workflow_dispatch:
@@ -24,7 +29,7 @@ jobs:
       - name: API router and daily maintenance contract tests
         run: |
           npm ci
-          node --test tests/unified-railway-router.test.mjs tests/unified-railway-maintenance.test.mjs
+          node --test tests/unified-railway-router.test.mjs tests/unified-railway-maintenance.test.mjs tests/unified-vercel-cutover.test.mjs
           npm run lint
           npm test
           npm run build
