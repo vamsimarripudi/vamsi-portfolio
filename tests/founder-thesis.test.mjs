@@ -20,3 +20,9 @@ test('thesis UI uses real brand asset, deep links, accessible controls, complete
  for(const text of ['/brand/kravia-official.png','aria-current','aria-expanded','<progress','window.print()','navigator.clipboard.writeText','MOTION_EVENT','prefers-reduced-motion','/contact?channel=kravia','thesis-print-only'])assert.ok(source.includes(text),text);
  assert.match(css,/@media print/);assert.match(css,/position:sticky/);assert.match(css,/\.thesis-print-only\{display:block!important\}/);assert.ok(seo.includes('QUESTION_GROUPS.map'));assert.ok(seo.includes('CHAPTERS.map'));
 });
+
+test('public professional identity is CTO without changing the approved five-year ambition',()=>{
+ const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8'),desk=readFileSync(new URL('../src/components/FounderDesk.jsx',import.meta.url),'utf8'),thesis=readFileSync(new URL('../src/components/FounderThesis.jsx',import.meta.url),'utf8'),meta=readFileSync(new URL('../src/seo.js',import.meta.url),'utf8');
+ assert.match(app,/CTO at KRAVIA PRIVATE LIMITED/);assert.match(desk,/CTO’S DESK/);assert.match(thesis,/Ask the CTO/);assert.match(meta,/Vamsi Marripudi — CTO/);assert.ok(ALL_QUESTIONS.some(q=>q.question==='What is the CTO’s role?'));assert.equal(THESIS.target,'₹500 crore');assert.equal(THESIS.targetDate,'November 2031');assert.equal(ROADMAP.length,5);
+ for(const source of [app,desk,thesis,meta])assert.doesNotMatch(source,/Founder Engineer|Ask the Founder|FOUNDER’S DESK/);
+});

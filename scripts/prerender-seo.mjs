@@ -22,7 +22,7 @@ const publicNav = [
 function noScriptContent(route, meta) {
   if (meta.noindex) return '';
   const contentByRoute = {
-    '/': '<p>Vamsi Marripudi is a Founder Engineer working across product engineering, full-stack development, backend systems, APIs and scalable digital products.</p>',
+    '/': '<p>Vamsi Marripudi is CTO at KRAVIA PRIVATE LIMITED, working across product engineering, full-stack development, backend systems, APIs and scalable digital products.</p>',
     '/about': '<p>Vamsi Marripudi is a full-stack developer working across frontend interfaces, backend systems, APIs, databases, infrastructure and AI-assisted application workflows.</p>',
     '/journey': '<p>Vamsi Marripudi is a full-stack developer working across frontend interfaces, backend systems, APIs, databases, infrastructure and AI-assisted application workflows.</p>',
     '/engineering': '<p>Engineering work includes product flow, frontend behavior, backend APIs, identity, data, cloud infrastructure and practical integration decisions.</p>',
