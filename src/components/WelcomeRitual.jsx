@@ -93,7 +93,7 @@ export default function WelcomeRitual({variant='personal'}){
           .fromTo(card.querySelector('.welcome-logo'),{scale:.8,y:8,rotate:-5},{scale:1,y:0,rotate:0,duration:.64,ease:'back.out(1.5)'},.15)
           .fromTo(split.words,{yPercent:50,opacity:.25},{yPercent:0,opacity:1,duration:full ? .65 : .3,stagger:full ? .055 : .025},.28)
           .fromTo(card.querySelectorAll('[data-welcome-enter]'),{y:9,opacity:.55},{y:0,opacity:1,duration:.52,stagger:.085},.57)
-          .fromTo(card.querySelector('.welcome-reflection'),{xPercent:-90,opacity:0},{xPercent:90,opacity:.7,duration:1.05,ease:'sine.inOut'},.42);
+          .fromTo(card.querySelector('.welcome-reflection'),{xPercent:-90,opacity:0},{xPercent:90,opacity:.7,duration:1.05,ease:'sine.inOut',clearProps:'transform'},.42);
         if(full){
           timeline.to(root,{'--welcome-depth':.985,duration:.65,ease:'power2.out'},0);
           timeline.to(card.querySelector('.welcome-reflection'),{opacity:0,duration:.28},1.48);
@@ -152,7 +152,7 @@ export default function WelcomeRitual({variant='personal'}){
     <dialog ref={dialogRef} className={corporate?"welcome-dialog kravia-invitation":"welcome-dialog"} aria-labelledby="welcome-title" aria-describedby="welcome-description" aria-modal="true" onCancel={event=>{event.preventDefault();dismiss()}} onKeyDown={handleKeys} onClick={event=>{if(event.target===event.currentTarget)dismiss()}}>
       <div ref={revealRef} className="welcome-reveal" aria-hidden="true"/>
       <div ref={cardRef} className="welcome-card">
-        <div className="welcome-reflection" aria-hidden="true"/>
+        <div className="welcome-effects" aria-hidden="true"><div className="welcome-reflection"/></div>
         <button className="welcome-grab" type="button" aria-label="Dismiss welcome sheet" onClick={dismiss} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={resetDrag}><span/></button>
         <button className="welcome-close" type="button" aria-label="Close welcome" onClick={dismiss}><FiX aria-hidden="true"/></button>
         <div className="welcome-inner">

@@ -31,3 +31,5 @@ test('dismissal cannot get stuck if an animation clock is stalled',()=>{
  assert.ok(source.includes('clearTimeout(closeTimerRef.current)'));
  assert.ok(source.includes('catch{finish()}'));
 });
+
+test('welcome reflection cannot create a horizontal scroll area',()=>{const ui=read('src/components/WelcomeRitual.jsx'),css=read('src/components/WelcomeRitual.css');assert.match(ui,/className="welcome-effects"/);assert.match(css,/\.welcome-effects\{[^}]*overflow:hidden/);assert.match(css,/\.welcome-inner\{[^}]*overflow-x:hidden;overflow-y:auto/)});

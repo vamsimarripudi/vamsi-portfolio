@@ -43,7 +43,7 @@ try{
   await page.getByRole('link',{name:'View my work'}).click();
   await page.waitForURL('**/work');
   await page.locator('[data-public-portfolio-marker]').waitFor({state:'attached'});
-  await page.getByRole('combobox',{name:'Motion preference'}).selectOption('cinematic');
+  await page.getByRole('button',{name:'Visitor controls'}).click();await page.getByRole('combobox',{name:'Dock motion preference'}).selectOption('cinematic');await page.getByRole('button',{name:'Visitor controls'}).click();
   await page.locator('[data-project-card="pakkafollow"] a[href="/work/pakkafollow"]').click();
   await page.waitForURL('**/work/pakkafollow');
   await page.getByRole('heading',{name:'PakkaFollow',exact:true}).waitFor();
