@@ -136,3 +136,9 @@ html[data-portfolio-motion=minimal] #root .signature-footer *{transition:none!im
  #root .site-header.polished-header .header-contact,#root:has([data-public-portfolio-marker]) .site-header.polished-header .header-contact{display:none!important}
 }
 @media print{#root .portfolio-page-flow{display:block}}
+
+/* Reset the old footer nav's explicit grid placement: it otherwise forces every
+   expanded directory group onto the same row on phones. */
+#root .signature-footer>.footer-directory>.footer-column{grid-area:auto;order:0;align-self:start}
+#root .signature-footer>.footer-directory{scroll-margin-block-start:92px;scroll-margin-block-end:144px}
+#root .signature-footer .footer-links a{scroll-margin-block:100px 144px}

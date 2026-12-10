@@ -17,6 +17,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/portfolio-access.test.mjs
+      - run: npm run build
       - run: npm install --no-save --no-package-lock playwright@1.64.0
       - run: npx playwright install chromium webkit --with-deps
       - run: node scripts/verify-mobile-route-flow.mjs

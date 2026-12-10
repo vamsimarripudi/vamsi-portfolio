@@ -1,8 +1,8 @@
 import {chromium,webkit,devices} from 'playwright';
-import {createServer} from 'vite';
+import {preview} from 'vite';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const vite=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'error'});await vite.listen();
+const vite=await preview({preview:{host:'127.0.0.1',port:0},logLevel:'error'});
 const origin='http://127.0.0.1:'+vite.httpServer.address().port;
 await mkdir('screenshots/mobile-flow',{recursive:true});
 const checkFlow=async(page,route,mobile=true)=>{
@@ -30,7 +30,11 @@ try{
     await page.evaluate(()=>{const hero=document.querySelector('.cinematic-hero');scrollTo({top:scrollY+hero.getBoundingClientRect().bottom+40,behavior:'instant'})});
     const nav=page.getByRole('navigation',{name:'Quick navigation'});await nav.waitFor();await nav.getByRole('link',{name:'Contact',exact:true}).click();await page.waitForURL('**/contact');await checkFlow(page,'/contact');
     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:'screenshots/mobile-flow/'+engine+'-'+theme+'-contact.png'});
-    const footer=page.locator('.signature-footer');await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await footer.getByRole('button',{name:'Explore',exact:true}).click();await footer.getByRole('link',{name:'Work',exact:true}).click();await page.waitForURL('**/work');await checkFlow(page,'/work');
+    const footer=page.locator('.signature-footer');await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await footer.getByRole('button',{name:'Explore',exact:true}).click();
+    const columns=footer.locator('.footer-column');await columns.first().waitFor();
+    assert.ok(await columns.evaluateAll(nodes=>{const rects=nodes.map(n=>n.getBoundingClientRect());return rects.every((r,i)=>rects.slice(i+1).every(o=>r.bottom<=o.top+1||o.bottom<=r.top+1||r.right<=o.left+1||o.right<=r.left+1))}),'Expanded footer groups must not overlap');
+    await page.screenshot({path:'screenshots/mobile-flow/'+engine+'-'+theme+'-expanded.png'});
+    await footer.getByRole('link',{name:'Work',exact:true}).click();await page.waitForURL('**/work');await checkFlow(page,'/work');
     await page.goBack();await page.waitForURL('**/contact');await checkFlow(page,'/contact back');await page.goForward();await page.waitForURL('**/work');await checkFlow(page,'/work forward');
     await page.goto(origin+'/kravia#values');await checkFlow(page,'/kravia#values');await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await page.screenshot({path:'screenshots/mobile-flow/'+engine+'-'+theme+'-footer.png'});
     await page.goto(origin+'/contact');await checkFlow(page,'direct /contact');assert.deepEqual(errors,[]);
@@ -40,4 +44,4 @@ try{
   }finally{await browser.close()}
  }
  console.log('PASS ordered main/footer, mobile header, SPA navigation and history on Chromium and WebKit');
-}finally{await vite.close()}
+}finally{await new Promise((resolve,reject)=>vite.httpServer.close(error=>error?reject(error):resolve()))}
