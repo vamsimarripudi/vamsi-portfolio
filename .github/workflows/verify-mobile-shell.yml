@@ -1,0 +1,28 @@
+name: Verify mobile shell and route ordering
+on:
+  pull_request:
+    paths: ['src/App.jsx','src/PortfolioRefinement.css','scripts/verify-mobile-shell.mjs','tests/portfolio-access.test.mjs','.github/workflows/verify-mobile-shell.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/portfolio-access.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.64.0
+      - run: npx playwright install chromium webkit --with-deps
+      - run: node scripts/verify-mobile-shell.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-shell-browser-screenshots
+          path: screenshots/mobile-shell/
+          if-no-files-found: ignore
