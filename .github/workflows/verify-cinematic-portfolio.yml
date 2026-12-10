@@ -20,6 +20,7 @@ jobs:
       - run: npm run build
       - run: npm install --no-save --no-package-lock playwright@1.64.0
       - run: npx playwright install chromium --with-deps
+      - run: node scripts/verify-portfolio-refinement.mjs
       - run: node scripts/verify-cinematic-portfolio.mjs
       - run: node scripts/verify-welcome-ritual.mjs
       - run: node --test tests/founder-experience.test.mjs
@@ -27,7 +28,6 @@ jobs:
       - run: node --test tests/founder-thesis.test.mjs
       - run: node scripts/verify-founder-thesis.mjs
       - run: node --test tests/portfolio4-5-catalogue.test.mjs
-      - run: node scripts/verify-portfolio-refinement.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

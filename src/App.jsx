@@ -120,12 +120,12 @@ function ProjectCard({project,number}){const technologies=project.tech??project.
   const [copied,setCopied]=useState(false);
   const toast=useToast();
   const copy=async()=>{try{await navigator.clipboard?.writeText(profile.email);setCopied(true);toast.success({id:'email-copied',title:'Email copied',description:'The enquiry address is ready to paste.'});setTimeout(()=>setCopied(false),1800)}catch{toast.error({id:'email-copy-failed',title:'Couldn’t copy the email',description:'Use the mail link instead.'});window.location.href=`mailto:${profile.email}`}};
-  return <section className="contact-block contact-panel" data-reveal aria-labelledby="contact-panel-title"><div><p className="eyebrow">06 / Contact</p><h2 id="contact-panel-title">Have a useful problem to solve?</h2><p>Product discussions, technical collaboration and meaningful conversations.</p></div><div className="contact-panel-actions"><MagneticLink to="/contact">Start a conversation</MagneticLink><button className="copy-email" type="button" onClick={copy}>{copied?<Check/>:<Copy/>}{copied?'Email copied':profile.email}</button></div></section>;
+  return <section className="contact-block contact-panel" aria-labelledby="contact-panel-title"><div><p className="eyebrow">06 / Contact</p><h2 id="contact-panel-title">Have a useful problem to solve?</h2><p>Product discussions, technical collaboration and meaningful conversations.</p></div><div className="contact-panel-actions"><MagneticLink to="/contact">Start a conversation</MagneticLink><button className="copy-email" type="button" onClick={copy}>{copied?<Check/>:<Copy/>}{copied?'Email copied':profile.email}</button></div></section>;
 }function VisitorRoutes(){
   const [selected,setSelected]=useState('founder');
   const active=visitorRoutes.find(item=>item.id===selected)??visitorRoutes[0];
   const icons={founder:Briefcase,collaborate:Users,products:Layers,builder:Code};
-  return <section className="visitor-routes visitor-routes-compact" aria-labelledby="visitor-routes-title" data-reveal>
+  return <section className="visitor-routes visitor-routes-compact" aria-labelledby="visitor-routes-title">
     <div className="visitor-routes-heading"><div><p className="eyebrow">QUICK ACCESS</p><h2 id="visitor-routes-title">What brings you here?</h2></div></div>
     <div className="visitor-routes-layout">
       <div className="visitor-route-options" role="group" aria-label="Choose a reason for visiting">{visitorRoutes.map(item=><button type="button" key={item.id} aria-pressed={selected===item.id} aria-controls="visitor-route-outcome" className={selected===item.id?'is-selected':''} onClick={()=>setSelected(item.id)}>{createElement(icons[item.id],{'aria-hidden':true})}<strong>{item.label}</strong></button>)}</div>
@@ -360,7 +360,7 @@ function MobileQuickNav(){
  const enabled=['/','/work','/now','/resume','/engineering','/writing','/about','/journey','/lab','/uses','/contact','/kravia','/faq','/legal','/privacy','/terms','/cookies','/changelog'].includes(pathname)||pathname.startsWith('/work/')||pathname.startsWith('/writing/');
  useEffect(()=>{
    let frame=0;const media=matchMedia('(max-width:840px)'),root=document.documentElement;
-   const sync=()=>{frame=0;const hero=document.querySelector('.cinematic-hero');const header=document.querySelector('.site-header');const show=enabled&&media.matches&&(pathname!=='/'||Boolean(hero&&hero.getBoundingClientRect().bottom<=(header?.getBoundingClientRect().bottom||0)+1));setVisible(show);root.toggleAttribute('data-mobile-nav-visible',show)};
+   const sync=()=>{frame=0;const hero=document.querySelector('.cinematic-hero');const header=document.querySelector('.site-header');const show=enabled&&media.matches&&(pathname!=='/'||Boolean(hero&&hero.getBoundingClientRect().bottom<=Math.max(0,header?.getBoundingClientRect().bottom||0)+1));setVisible(show);root.toggleAttribute('data-mobile-nav-visible',show)};
    const schedule=()=>{if(!frame)frame=requestAnimationFrame(sync)};
    const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;const hero=document.querySelector('.cinematic-hero');if(hero)resize?.observe(hero);
    sync();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);media.addEventListener('change',schedule);
