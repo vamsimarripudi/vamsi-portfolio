@@ -1,0 +1,28 @@
+name: Verify Cloudflare portfolio API adapter
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/**'
+      - 'cloudflare.config.ts'
+      - 'corner/src/unified-dispatch.mjs'
+      - 'api/**'
+      - 'server/**'
+      - 'tests/cloudflare-portfolio-worker.test.mjs'
+      - '.github/workflows/verify-cloudflare-portfolio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/cloudflare-portfolio-worker.test.mjs tests/unified-railway-router.test.mjs
+      - run: npm run lint
+      - run: npm test
