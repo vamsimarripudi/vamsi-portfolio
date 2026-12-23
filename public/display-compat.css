@@ -204,10 +204,10 @@ html[data-reading] .unavailable-content {
   }
 }
 @supports not (font-size: clamp(1px, 2vw, 4px)) {
-  #root .cinematic-home .cinematic-hero .hero-title {
+  #root .cinematic-home .hero.cinematic-hero h1#cinematic-title.hero-title {
     font:
       700 4.1vw/1.04 Arial,
-      sans-serif;
+      sans-serif !important;
     letter-spacing: -0.045em;
   }
   #root .cinematic-home .cinematic-hero .cinematic-intro {
@@ -215,5 +215,35 @@ html[data-reading] .unavailable-content {
   }
   #root .cinematic-home .cinematic-hero .cinematic-content {
     max-width: 46%;
+  }
+}
+
+/* Scale the existing hero copy on TVs with a native high-resolution viewport. */
+@media (min-width: 2200px) and (min-aspect-ratio: 4/3) {
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero {
+    min-height: 78vh;
+    padding: 6vh 12% !important;
+  }
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero .cinematic-content {
+    zoom: 1.42;
+    width: 46%;
+    max-width: 730px;
+  }
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero h1#cinematic-title {
+    font-size: 56px !important;
+  }
+}
+@media (min-width: 3200px) and (min-aspect-ratio: 4/3) {
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero {
+    min-height: 78vh;
+    padding: 6vh 12% !important;
+  }
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero .cinematic-content {
+    zoom: 2;
+    width: 46%;
+    max-width: 730px;
+  }
+  html[data-tv] #root .cinematic-home .hero.cinematic-hero h1#cinematic-title {
+    font-size: 56px !important;
   }
 }
