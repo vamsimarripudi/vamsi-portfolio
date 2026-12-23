@@ -406,11 +406,13 @@ function MobileQuickNav(){
 // Stable DOM regions prevent keyed footer/dock remounts from being interleaved
 // with changing route fragments. Private and utility routes keep their own layout.
 function PublicPortfolioShell({pathname,children}){
- const [command,setCommand]=useState(false),[theme,setTheme]=useState(()=>localStorage.getItem('theme')||'system');
+ const [command,setCommand]=useState(false),[theme,setTheme]=useState(()=>{
+   try{return localStorage.getItem('theme')||'system'}catch{return 'system'}
+ });
  useEffect(()=>setCommand(false),[pathname]);
  useEffect(()=>{
    const media=matchMedia('(prefers-color-scheme: dark)');
-   const apply=()=>{const dark=theme==='dark'||(theme==='system'&&media.matches),resolved=dark?'dark':'light';document.documentElement.dataset.theme=resolved;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#121310':'#f7f6f2');localStorage.setItem('theme',theme)};
+   const apply=()=>{const dark=theme==='dark'||(theme==='system'&&media.matches),resolved=dark?'dark':'light';document.documentElement.dataset.theme=resolved;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#121310':'#f7f6f2');try{localStorage.setItem('theme',theme)}catch{/* Session only when storage is restricted. */}};
    apply();media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply);
  },[theme]);
  const cycleTheme=()=>setTheme(t=>t==='light'?'dark':t==='dark'?'system':'light');

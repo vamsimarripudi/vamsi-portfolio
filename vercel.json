@@ -153,6 +153,11 @@
   ],
   "redirects": [
     {
+      "source": "/2027",
+      "destination": "/?celebrate=2027",
+      "permanent": false
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
