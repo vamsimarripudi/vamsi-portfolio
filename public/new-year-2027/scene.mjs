@@ -1,5 +1,6 @@
 // First commit. All dimensions are in switch units. The chassis, keycap,
 // spring, studio, furniture and cable are independent solids.
+import { halo, shells, scatter } from './festive.mjs';
 import {
   T,
   group,
@@ -28,6 +29,197 @@ import {
   PI,
   max,
 } from './motion.mjs';
+// Hand-built voxel graphics and an animated light chase around the keyboard.
+function neon(scene, cam, room, keyboard, monitor, low) {
+  const off = [0x1c0905, 0x001428, 0x260616, 0x1b0f05];
+  const bright = [0xff631a, 0x20e5ff, 0xff316e, 0xffcd50];
+  const fills = bright.map((x) => flat(x));
+  const dark = flat(0x22111c);
+  const rgb = group(scene);
+  const tracks = Array.from({ length: 9 }, (_, j) => flat(off[j % 4]));
+  for (let i = -4; i <= 4; i++)
+    for (let j = -4; j <= 4; j++) {
+      if (Math.abs(i) <= 1 && Math.abs(j) <= 1) continue;
+      const light = tracks[(Math.abs(i) + Math.abs(j)) % tracks.length];
+      box(rgb, light, i * 1.94, -0.256, j * 1.68, 1.93, 0.048, 1.68, 0.021, 1);
+      box(rgb, light, i * 1.94, -0.156, j * 1.68 + 0.772, 1.43, 0.028, 0.057, 0.009, 1);
+    }
+  combine(rgb);
+  const grid = keyboard.parent;
+  const wire = group(grid);
+  const p = (u) => [(u - 0.5) * 4.57, 3.64 - 0.3 * Math.abs(sin(u * PI * 2)), 1.288 - 0.17 * cos(u * tau)];
+  tube(
+    wire,
+    dark,
+    Array.from({ length: 51 }, (_, j) => p(j / 50)),
+    0.015,
+    52,
+    6,
+  );
+  const bulbs = [];
+  for (let i = 0; i < 15; i++) {
+    const [x, y, z] = p((i + 0.5) / 15),
+      color = (i * 3 + 2) % 4;
+    cylinder(wire, dark, x, y - 0.037, z, 0.028, 0.11, 8);
+    ball(wire, fills[color], x, y - 0.115, z, 0.054, 0.069, 0.055, 14);
+    const b = halo(wire, bright[color], 0.55);
+    b.position.set(x, y - 0.125, z + 0.052);
+    bulbs.push(b);
+  }
+  combine(wire);
+  const screen = group(monitor, 0, 0, 0.071);
+  const pixels = ['01100110', '12211221', '12322221', '12222221', '01222210', '00122100', '00011000'];
+  const glow = halo(screen, 0xff2369, 1.2);
+  glow.position.z = 0.024;
+  const ink = flat(0x140c29);
+  plane(screen, ink, 0, 0, 0, 1.631, 0.798);
+  const center = group(screen);
+  const cherry = [null, flat(0xad1956), flat(0xff2766), flat(0xffd3c4)];
+  for (const [j, row] of pixels.entries())
+    for (let k = 0; k < row.length; k++) {
+      if (+row[k] === 0) continue;
+      box(center, cherry[+row[k]], (k - 3.5) * 0.08, (3 - j) * 0.081, 0.006, 0.08, 0.081, 0.01);
+    }
+  for (let k = 0; k < 18; k++) {
+    const w = (k % 2 === 0 ? 1 : -1) * (0.43 + 0.046 * (k % 8));
+    const h = 0.266 * sin(k * 4.1);
+    box(screen, fills[k % 4], w, h, 0.006, 0.027, 0.027, 0.008);
+    if (k % 3 === 0) {
+      box(screen, fills[k % 4], w, h, 0.006, 0.083, 0.017, 0.008);
+      box(screen, fills[k % 4], w, h, 0.006, 0.017, 0.083, 0.008);
+    }
+  }
+  combine(center);
+  const aurora = texture(960, 640, (ctx, w, h) => {
+    ctx.fillStyle = '#0a0512';
+    ctx.fillRect(0, 0, w, h);
+    const smear = (x, y, r, color) => {
+      const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * h);
+      g.addColorStop(0, color + 'ed');
+      g.addColorStop(0.34, color + '82');
+      g.addColorStop(1, color + '00');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    };
+    smear(0.95, 0.32, 0.56, '#172681');
+    smear(0.48, 0.48, 0.62, '#912044');
+    smear(0.77, 0.68, 0.66, '#f75c0e');
+    const random = seeded(602);
+    for (let k = 0; k < 410; k++) {
+      const x = random(),
+        y = random();
+      if (x < 0.32 && y > 0.18 && y < 0.8) continue;
+      ctx.fillStyle = ['#b6acff4a', '#ffb96288', '#ff813955', '#ed3a805c'][k % 4];
+      const r = 1 + random() ** 6 * 3;
+      ctx.fillRect(x * w, y * h, r, r);
+    }
+  });
+  const sunset = plane(
+    cam,
+    flat(0xffffff, { map: aurora, transparent: true, fog: false, depthWrite: false }),
+    0,
+    0,
+    -35,
+    1,
+    1,
+  );
+  scene.add(cam);
+  sunset.renderOrder = -50;
+  const sparks = shells(
+    scene,
+    low,
+    [
+      [1.22, 4.87, 0.42, 0.164, 0.132, 0xff5019, 0xffd32e],
+      [1.49, 4.95, 0.717, 0.106, 0.124, 0x008ef5, 0x16ffff],
+      [4.43, 5.82, 0.541, 0.165, 0.16, 0xff4a21, 0xff9f25],
+      [5.74, 5.18, 0.296, 0.128, 0.106, 0xff3468, 0xff8556],
+      [5.99, 6.22, 0.913, 0.238, 0.158, 0x4838e2, 0x09edff],
+      [6.48, 5.33, 0.437, 0.253, 0.145, 0xff266d, 0xfd9e2d],
+      [7.14, 6.68, 0.971, 0.447, 0.092, 0xff7308, 0xffff29],
+    ],
+    true,
+  );
+  const scraps = scatter(scene, cam, low, 'key', 5.15);
+  const flares = [];
+  for (const [i, [sx, sy, r]] of [
+    [0.39, 0.124, 0.23],
+    [0.919, 0.34, 0.27],
+    [0.194, 0.841, 0.19],
+    [0.53, 0.035, 0.17],
+    [0.814, 0.84, 0.16],
+    [0.063, 0.191, 0.15],
+  ].entries()) {
+    const obj = group(scene);
+    const mat = flat([0xff9b16, 0x13ebff, 0xffda49, 0xfd5f89, 0xffaa33, 0xffb321][i]);
+    for (const [dx, dy] of [
+      [0, 0],
+      [0, 1],
+      [1, 0],
+      [-1, 0],
+      [0, -1],
+    ]) {
+      box(obj, mat, dx * 0.233, dy * 0.233, 0, 0.236, 0.236, 0.22, 0.006);
+    }
+    combine(obj);
+    const s = halo(obj, mat.color, 1.64);
+    s.material.opacity = 0.57;
+    flares.push({ obj, sx, sy, r });
+  }
+  return ({ t, w, h, scale, exit, a, portrait: m, lift }) => {
+    const start = ease(0.84, 1.55, t);
+    const fade = 1 - ease(0.06, 0.68, exit);
+    const depth = 2 * Math.tan((cam.fov * PI) / 360);
+    const hx = 0.5 - cam.view.offsetX / cam.view.fullWidth,
+      hy = 0.5 - cam.view.offsetY / cam.view.fullHeight;
+    const place = (sx, sy, d) => {
+      const v = vec((sx - hx) * depth * d * a, (hy - sy) * depth * d, -d);
+      return v.applyMatrix4(cam.matrixWorld);
+    };
+    cam.updateMatrixWorld(true);
+    sunset.material.opacity = (0.33 + 0.67 * start) * fade;
+    sunset.scale.set(35 * depth * a * 1.03, 35 * depth * 1.03, 1);
+    sunset.position.set((0.5 - hx) * depth * 35 * a, (hy - 0.5) * depth * 35, -35);
+    for (const [j, o] of tracks.entries()) {
+      const hot = ease(0.77 + 0.076 * j, 1.06 + 0.076 * j, t);
+      o.color
+        .set(bright[j % 4])
+        .multiplyScalar(0.004 + hot * (0.18 + 0.78 * Math.pow(0.5 + 0.5 * cos(t * 6.1 - j * 1.46), 2.6)));
+    }
+    wire.visible = lift > 0.61;
+    wire.scale.setScalar(0.99);
+    wire.scale.y = 0.8 + 0.2 * lift;
+    wire.position.y = 0.17 * (1 - lift);
+    for (const [j, b] of bulbs.entries()) {
+      b.material.opacity = (0.71 + 0.26 * sin(t * 4.46 + j * 3.33)) * ease(4.4, 4.94, t);
+    }
+    // The monitor replaces its code with a beating pixel heart at the reveal.
+    screen.visible = t > 5.125;
+    center.scale.setScalar((0.99 + 0.093 * Math.sin(7.25 * t)) * ease(5.125, 5.48, t));
+    glow.material.opacity = 0.35 + 0.17 * cos(t * 6.5);
+    sparks(t, w, h, Math.min(h, w * 1.01) * scale * 0.63, (sx, sy, r, j) => {
+      if (m) {
+        sx = [0.112, 0.802, 0.553, 0.069, 0.96, 0.865, 0.096][j];
+        sy = [0.426, 0.125, 0.406, 0.46, 0.35, 0.155, 0.663][j];
+      }
+      const d = 18.3 + 0.73 * j,
+        p = place(sx, sy, d);
+      return [p.x, p.y, p.z, d * depth * Math.min(1, a) * r * fade];
+    });
+    for (const [i, { obj, sx, sy, r }] of flares.entries()) {
+      const v = place(
+        m ? [0.79, 0.928, 0.101, 0.404, 0.83, 0.694][i] : sx,
+        m ? [0.087, 0.265, 0.834, 0.353, 0.76, 0.371][i] : sy,
+        9.43,
+      );
+      obj.visible = t > 4.5 && exit < 0.47;
+      obj.position.copy(v);
+      obj.position.y += 0.084 * sin(i * 4 + t * 2.1);
+      obj.rotation.set(0.19 * sin(t * 2 + i), 0.58 * cos(t * 2.2 + i), 0.14 * sin(t + i));
+      obj.scale.setScalar(r * ease(4.5, 5.46, t) * (0.93 + 0.22 * sin(5 * t + i)) * fade);
+    }
+    scraps(t, exit, a);
+  };
+}
 export async function build(scene, cam, engine, low) {
   const random = seeded(14);
   engine.shadowMap.enabled = true;
@@ -78,7 +270,26 @@ export async function build(scene, cam, engine, low) {
   const glow = point(scene, 0, 0.08, 1.5, 0xff740c, 3, 4);
   const keyboard = group(scene);
   const base = group(scene);
-  box(keyboard, flat(0x070608), 0, -0.72, 0, 36, 0.56, 32);
+  const underlay = texture(256, 256, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, '#08050aff');
+    g.addColorStop(0.51, '#08050afa');
+    g.addColorStop(0.69, '#08050ad0');
+    g.addColorStop(1, '#08050a00');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+  const mat = plane(
+    keyboard,
+    flat(0xffffff, { map: underlay, transparent: true, depthWrite: false }),
+    0,
+    -0.44,
+    0,
+    30,
+    26,
+  );
+  mat.renderOrder = -39;
+  mat.rotation.x = -PI / 2;
   const graphite = solid(0x101011, { map: rough, roughness: 0.56, metalness: 0.29 });
   for (let u = -4; u <= 4; u++)
     for (let v = -4; v <= 4; v++) {
@@ -366,7 +577,8 @@ export async function build(scene, cam, engine, low) {
   box(room, wood, 1.62, 0.565, 0.85, 0.885, 0.089, 0.821, 0.036);
   box(room, gold, 1.62, 0.353, 1.246, 0.25, 0.046, 0.045);
   combine(room);
-  return ({ t, x, y, a, portrait: m, exit }) => {
+  const celebrate = neon(scene, cam, room, keyboard, monitor, low);
+  return ({ t, x, y, a, portrait: m, exit, w, h, scale }) => {
     const press = ease(0.55, 0.94, t) * (1 - ease(0.94, 1.34, t)),
       pop = ease(1.03, 2.54, t),
       expand = ease(3.01, 4.61, t),
@@ -411,7 +623,7 @@ export async function build(scene, cam, engine, low) {
       pos.copy(curved).lerp(end, outro);
       aim.lerp(vec(0, 2.6, -0.905), outro);
     }
-    const size = m ? max(12.8, 6.45 / a) : max(7.1, 11.7 / a);
+    const size = m ? max(13.74, 6.75 / a) : max(7.64, 12.1 / a);
     const fovEnd = (360 / PI) * Math.atan(size / (2 * 12.9));
     const intro = m ? max(42, fovEnd - 6) : 39;
     shoot(
@@ -421,7 +633,8 @@ export async function build(scene, cam, engine, low) {
       aim.toArray(),
       mix(mix(intro, m ? max(40, fovEnd) : 34, pop), fovEnd, settle),
       0.5 + (m ? 0 : 0.195) * settle * (1 - outro),
-      0.5 + (m ? 0.092 : 0.003) * settle * (1 - outro),
+      0.5 + (m ? 0.106 : 0.027) * settle * (1 - outro),
     );
+    celebrate({ t, w, h, scale, exit, a, portrait: m, lift });
   };
 }
