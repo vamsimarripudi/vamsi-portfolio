@@ -1,3 +1,4 @@
+import { NewYearEntry } from './NewYearEntry.jsx';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiArrowRight, FiMoon, FiSun, FiSunrise, FiX } from 'react-icons/fi';
@@ -12,6 +13,11 @@ gsap.registerPlugin(SplitText);
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||readMotionMode()==='minimal'||Boolean(navigator.connection?.saveData);
 
 export default function WelcomeRitual({variant='personal'}){
+  const welcome = <StandardWelcome variant={variant} />;
+  return variant === 'personal' ? <NewYearEntry>{welcome}</NewYearEntry> : welcome;
+}
+
+function StandardWelcome({variant}){
   const corporate=variant==='kravia',route=corporate?'/kravia':'/';
   const [open,setOpen]=useState(()=>corporate?shouldShowKraviaWelcome(window.location.hash):!hasSeenWelcome());
   const [greeting]=useState(()=>localGreeting());
