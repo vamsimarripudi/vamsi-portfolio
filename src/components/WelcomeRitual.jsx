@@ -3,13 +3,12 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiArrowRight, FiMoon, FiSun, FiSunrise, FiX } from 'react-icons/fi';
 import gsap from 'gsap';
-import { SplitText } from 'gsap/SplitText';
 import { MOTION_EVENT, readMotionMode } from './motionPreferences.js';
 import { hasSeenWelcome, localGreeting, rememberWelcome, rememberKraviaWelcome, shouldShowKraviaWelcome } from './welcomePolicy.js';
 import {INVITATION} from '../../shared/kravia-charter.mjs';
 import './WelcomeRitual.css';
 
-gsap.registerPlugin(SplitText);
+
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||readMotionMode()==='minimal'||Boolean(navigator.connection?.saveData);
 
 export default function WelcomeRitual({variant='personal'}){
@@ -75,7 +74,9 @@ function StandardWelcome({variant}){
     const dialog=dialogRef.current,card=cardRef.current;
     if(!dialog?.open||!card)return;
     const root=document.documentElement,media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let split=null,context=null,removePointer=()=>{};
+    let split=null,context=null,removePointer=()=>{},cancelled=false,SplitText;
+    // Some embedded browsers reject the Unicode matcher inside SplitText.
+    // The page and the native dialog work independently of this optional effect.
     const cleanupMotion=()=>{
       entranceRef.current?.kill();entranceRef.current=null;
       exitRef.current?.kill();exitRef.current=null;
@@ -88,7 +89,7 @@ function StandardWelcome({variant}){
       cleanupMotion();
       dialog.dataset.motion=reduced()?'minimal':readMotionMode();
       if(closingRef.current){finish();return}
-      if(reduced())return;
+      if(reduced()||!SplitText)return;
       const full=readMotionMode()==='cinematic';
       const desktop=matchMedia('(min-width:841px) and (pointer:fine)').matches;
       context=gsap.context(()=>{
@@ -120,9 +121,14 @@ function StandardWelcome({variant}){
         }
       },dialog);
     };
-    run();
+    import('gsap/SplitText').then(module=>{
+      if(cancelled||closingRef.current||!dialog.open)return;
+      SplitText=module.SplitText;
+      gsap.registerPlugin(SplitText);
+      run();
+    }).catch(()=>{if(!cancelled)cleanupMotion()});
     media.addEventListener('change',run);window.addEventListener(MOTION_EVENT,run);
-    return()=>{media.removeEventListener('change',run);window.removeEventListener(MOTION_EVENT,run);cleanupMotion()};
+    return()=>{cancelled=true;media.removeEventListener('change',run);window.removeEventListener(MOTION_EVENT,run);cleanupMotion()};
   },[open,finish]);
 
   const handleKeys=event=>{
